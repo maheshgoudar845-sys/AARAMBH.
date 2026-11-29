@@ -327,6 +327,7 @@
     const bases = [src.replace(/\.(png|jpe?g)$/i,'')];
     if(/Navy_Blue_/.test(src)) bases.push(bases[0].replace('Navy_Blue_','Blue_'));
     else if(/(^|\/)Blue_(front|back)/.test(src)) bases.push(bases[0].replace('Blue_','Navy_Blue_'));
+    if(/(^|\/)POLO-/i.test(src)){ const b0 = bases[0]; bases.push(b0.toUpperCase(), b0.toLowerCase(), b0.replace(/[A-Za-z]+/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())); }
     if(m) bases.forEach(b => ['png','jpg','jpeg'].forEach(x => { const c = b + '.' + x; if(c !== src) out.push(c); }));
     return out;
   }
@@ -390,12 +391,12 @@
     'Off White': {image:'OFF_WHITE_FRONT.png', image2:'OFF_WHITE-BACK.png'}
   };
   const poloVariants = {
-    'White': {image:'White_front.png', image2:'White_back.png'},
-    'Black': {image:'Black_front.png', image2:'Black_back.png'},
-    'Navy Blue': {image:'Blue_front.png', image2:'Blue_back.png'},
-    'Maroon': {image:'Maroon_front.png', image2:'Maroon_back.png'},
-    'Gray': {image:'Gray_front.png', image2:'Gray_back.png'},
-    'Charcoal': {image:'Charcoal_front.png', image2:'Charcoal_back.png'}
+    'White': {image:'POLO-WHITE-FRONT.png', image2:'POLO-WHITE-BACK.png'},
+    'Black': {image:'POLO-BLACK-FRONT.png', image2:'POLO-BLACK-BACK.png'},
+    'Navy Blue': {image:'POLO-NAVY-BLUE-FRONT.png', image2:'POLO-NAVY-BLUE-BACK.png'},
+    'Maroon': {image:'POLO-MAROON-FRONT.png', image2:'POLO-MAROON-BACK.png'},
+    'Gray': {image:'POLO-GREY-FRONT.png', image2:'POLO-GREY-BACK.png'},
+    'Charcoal': {image:'POLO-CHARCOAL-FRONT.png', image2:'POLO-CHARCOAL-BACK.png'}
   };
   const shirtVariants = {
     'Red': {image:'Boxy Red Shirt-front.jpeg', image2:'Boxy Red Shirt-back.jpeg'},
@@ -665,7 +666,7 @@
     {"product":"Red Boxy Shirt","type":"Boxy Shirt","color":"Red","price":"689","image":"Boxy Red Shirt-front.jpeg","image2":"Boxy Red Shirt-back.jpeg","categoryPage":"shirt.html"},
     {"product":"Blue Boxy Shirt","type":"Boxy Shirt","color":"Blue","price":"699","image":"Boxy Blue Shirt-front.jpeg","image2":"Boxy Blue Shirt-back.jpeg","categoryPage":"shirt.html"},
     {"product":"Pink Boxy Shirt","type":"Boxy Shirt","color":"Pink","price":"689","image":"Boxy Pink Shirt-front.jpeg","image2":"Boxy Pink Shirt-back.jpeg","categoryPage":"shirt.html"},
-    {"product":"Polo T-Shirt","type":"Polo","color":"White","price":"389","image":"White_front.png","image2":"White_back.png","categoryPage":"polo.html"},
+    {"product":"Polo T-Shirt","type":"Polo","color":"White","price":"389","image":"POLO-WHITE-FRONT.png","image2":"POLO-WHITE-BACK.png","categoryPage":"polo.html"},
     {"product":"Royal Blue Oversized Tee","type":"Oversized","color":"Royal Blue","price":"399","image":"ROYAL_BLUE_FRONT.png","image2":"ROYAL_BLUE_BACK.png","categoryPage":"oversized.html"},
     {"product":"Aqua/Sky Blue Oversized Tee","type":"Oversized","color":"Aqua/Sky Blue","price":"389","image":"SKY_BLUE_FRONT.png","image2":"SKY_BLUE_BACK.png","categoryPage":"oversized.html"},
     {"product":"Beige Oversized Tee","type":"Oversized","color":"Beige","price":"385","image":"BEIGE_FRONT.png","image2":"BEIGE_BACK.png","categoryPage":"oversized.html"},

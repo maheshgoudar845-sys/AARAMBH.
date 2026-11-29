@@ -23,8 +23,6 @@
     input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font:inherit;font-size:15px;}
     input:focus{outline:2px solid rgba(169,14,2,.7);outline-offset:1px;}
     .otp{letter-spacing:10px;font-size:22px;text-align:center;}
-    .phone{display:flex;gap:8px;}
-    .phone span{display:grid;place-items:center;padding:0 14px;border:1px solid var(--border);border-radius:12px;color:var(--muted);}
     .btn{width:100%;margin-top:18px;padding:14px;border-radius:100px;border:1px solid transparent;background:var(--accent);color:var(--accent2);font-family:'Syne',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;}
     .btn:disabled{opacity:.55;cursor:wait;}
     .btn.alt{background:transparent;border-color:var(--border);color:var(--text);}
@@ -53,31 +51,8 @@
         <button class="btn alt" id="googleBtn" type="button" style="margin-top:0">
           <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.7 2.3-7.7 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google
         </button>
-        <button class="btn alt" id="toPhone" type="button">Use mobile number</button>
         <div class="or">or</div>
         <button class="btn alt" id="toLogin" type="button" style="margin-top:12px">Use email and password</button>
-      </section>
-
-      <!-- Mobile: number -->
-      <section data-view="phone" class="hide">
-        <h1>Mobile number</h1>
-        <p class="sub">We will text you a 6-digit code.</p>
-        <label for="pName">Your name (new customers)</label>
-        <input id="pName" maxlength="80" autocomplete="name">
-        <label for="pNum">Mobile number</label>
-        <div class="phone"><span>+91</span><input id="pNum" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
-        <button class="btn" id="pSend" type="button">Send code</button>
-        <div class="row"><button class="link" data-go="main" type="button">Other options</button></div>
-      </section>
-
-      <!-- Mobile: code -->
-      <section data-view="phoneotp" class="hide">
-        <h1>Enter code</h1>
-        <p class="sub" id="pSub"></p>
-        <label for="pCode">6-digit code</label>
-        <input id="pCode" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-        <button class="btn" id="pVerify" type="button">Verify and continue</button>
-        <div class="row"><button class="link" data-go="phone" type="button">Change number</button></div>
       </section>
 
       <!-- Email: log in -->
@@ -139,7 +114,6 @@
       </section>
 
       <div id="msg" role="status" aria-live="polite"></div>
-      <div id="recaptcha"></div>
     </div>
   </main>
 
@@ -177,7 +151,6 @@
       msg('');
     }
     document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
-    $('toPhone').onclick = () => show('phone');
     $('toLogin').onclick = () => show('login');
 
     async function post(path, body) {
@@ -257,8 +230,8 @@
       show('login');
     }, true);
 
-    /* ---- Google and mobile (Firebase) ---- */
-    const needFirebase = () => { if (!fbReady) throw new Error('Google and mobile login are not set up yet.'); };
+    /* ---- Google (Firebase) ---- */
+    const needFirebase = () => { if (!fbReady) throw new Error('Google login is not set up yet.'); };
     const sendToServer = async (user, name) => finish(await post('/api/auth/firebase', { idToken: await user.getIdToken(), name }));
 
     $('googleBtn').onclick = () => run($('googleBtn'), async () => {
@@ -272,63 +245,6 @@
         if (e.code === 'auth/popup-blocked') throw new Error('Your browser blocked the Google window. Allow pop-ups and try again.');
         throw e;
       }
-    });
-
-    // Turns a Firebase error into a clear message. The code in brackets tells us exactly what is wrong.
-    function phoneError(e) {
-      const c = (e && e.code) || '';
-      console.error('AARAMBH phone login error:', e);
-      const map = {
-        'auth/too-many-requests': 'Too many attempts. Please try again later.',
-        'auth/invalid-phone-number': 'That mobile number is not valid.',
-        'auth/missing-phone-number': 'Enter your mobile number.',
-        'auth/quota-exceeded': 'The SMS limit has been reached for now. Please try again later or use Google or email.',
-        'auth/captcha-check-failed': 'The security check failed. Refresh the page and try again.',
-        'auth/invalid-app-credential': 'The security check failed. Refresh the page and try again.',
-        'auth/missing-app-credential': 'The security check failed. Refresh the page and try again.',
-        'auth/operation-not-allowed': 'Mobile login is not enabled or SMS to India is blocked. Please use Google or email for now.',
-        'auth/billing-not-enabled': 'Mobile login is not available right now. Please use Google or email.',
-        'auth/unauthorized-domain': 'This website address is not allowed for mobile login. Please use Google or email.',
-        'auth/network-request-failed': 'Network problem. Check your internet and try again.',
-        'auth/web-storage-unsupported': 'Your browser is blocking storage. Allow it and try again.',
-        'auth/internal-error': 'Mobile login had a problem. Please try again in a minute.'
-      };
-      return (map[c] || 'Could not send the code. Please try again.') + (c ? ' (' + c + ')' : '');
-    }
-
-    let verifier, confirmation, phoneName = '';
-    function freshVerifier() {
-      try { if (verifier) verifier.clear(); } catch (e) {}
-      $('recaptcha').innerHTML = '';
-      verifier = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' });
-    }
-    $('pSend').onclick = () => run($('pSend'), async () => {
-      needFirebase();
-      const num = $('pNum').value.replace(/\D/g, '');
-      if (!/^[6-9]\d{9}$/.test(num)) throw new Error('Enter a valid 10-digit mobile number.');
-      phoneName = $('pName').value.trim();
-      freshVerifier();
-      try {
-        confirmation = await firebase.auth().signInWithPhoneNumber('+91' + num, verifier);
-      } catch (e) {
-        freshVerifier();
-        throw new Error(phoneError(e));
-      }
-      $('pSub').textContent = 'We sent a code to +91 ' + num + '.';
-      $('pCode').value = ''; show('phoneotp');
-    });
-    $('pVerify').onclick = () => run($('pVerify'), async () => {
-      const code = $('pCode').value.replace(/\D/g, '');
-      if (code.length !== 6) throw new Error('Enter the 6-digit code.');
-      let cred;
-      try { cred = await confirmation.confirm(code); }
-      catch (e) {
-        console.error('AARAMBH phone verify error:', e);
-        const c = (e && e.code) || '';
-        throw new Error((c === 'auth/code-expired' ? 'That code has expired. Request a new one.' : 'Incorrect code. Please try again.') + (c ? ' (' + c + ')' : ''));
-      }
-      msg(WAKE, true);
-      await sendToServer(cred.user, phoneName);
     });
 
     // Reset link from email: login.html?reset=TOKEN

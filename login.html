@@ -274,6 +274,28 @@
       }
     });
 
+    // Turns a Firebase error into a clear message. The code in brackets tells us exactly what is wrong.
+    function phoneError(e) {
+      const c = (e && e.code) || '';
+      console.error('AARAMBH phone login error:', e);
+      const map = {
+        'auth/too-many-requests': 'Too many attempts. Please try again later.',
+        'auth/invalid-phone-number': 'That mobile number is not valid.',
+        'auth/missing-phone-number': 'Enter your mobile number.',
+        'auth/quota-exceeded': 'The SMS limit has been reached for now. Please try again later or use Google or email.',
+        'auth/captcha-check-failed': 'The security check failed. Refresh the page and try again.',
+        'auth/invalid-app-credential': 'The security check failed. Refresh the page and try again.',
+        'auth/missing-app-credential': 'The security check failed. Refresh the page and try again.',
+        'auth/operation-not-allowed': 'Mobile login is not enabled or SMS to India is blocked. Please use Google or email for now.',
+        'auth/billing-not-enabled': 'Mobile login is not available right now. Please use Google or email.',
+        'auth/unauthorized-domain': 'This website address is not allowed for mobile login. Please use Google or email.',
+        'auth/network-request-failed': 'Network problem. Check your internet and try again.',
+        'auth/web-storage-unsupported': 'Your browser is blocking storage. Allow it and try again.',
+        'auth/internal-error': 'Mobile login had a problem. Please try again in a minute.'
+      };
+      return (map[c] || 'Could not send the code. Please try again.') + (c ? ' (' + c + ')' : '');
+    }
+
     let verifier, confirmation, phoneName = '';
     function freshVerifier() {
       try { if (verifier) verifier.clear(); } catch (e) {}
@@ -290,9 +312,7 @@
         confirmation = await firebase.auth().signInWithPhoneNumber('+91' + num, verifier);
       } catch (e) {
         freshVerifier();
-        if (e.code === 'auth/too-many-requests') throw new Error('Too many attempts. Try again later.');
-        if (e.code === 'auth/invalid-phone-number') throw new Error('That mobile number is not valid.');
-        throw new Error('Could not send the code. Please try again.');
+        throw new Error(phoneError(e));
       }
       $('pSub').textContent = 'We sent a code to +91 ' + num + '.';
       $('pCode').value = ''; show('phoneotp');
@@ -302,7 +322,11 @@
       if (code.length !== 6) throw new Error('Enter the 6-digit code.');
       let cred;
       try { cred = await confirmation.confirm(code); }
-      catch (e) { throw new Error(e.code === 'auth/code-expired' ? 'That code has expired. Request a new one.' : 'Incorrect code. Please try again.'); }
+      catch (e) {
+        console.error('AARAMBH phone verify error:', e);
+        const c = (e && e.code) || '';
+        throw new Error((c === 'auth/code-expired' ? 'That code has expired. Request a new one.' : 'Incorrect code. Please try again.') + (c ? ' (' + c + ')' : ''));
+      }
       msg(WAKE, true);
       await sendToServer(cred.user, phoneName);
     });

@@ -266,7 +266,7 @@
 
 <section class="related-section">
   <div class="option-label">You may also like</div>
-  <h2>MORE T-SHIRT OPTIONS</h2>
+  <h2 id="relatedTitle">MORE T-SHIRT OPTIONS</h2>
   <div class="related-grid" id="relatedGrid"></div>
 </section>
 
@@ -361,12 +361,16 @@
   const typeKey = productData.type.toLowerCase();
   const isCrop = typeKey.includes('crop');
   if(isCrop && !cropLive) location.replace('croptop.html');
-  const isPrinted = typeKey.includes('printed') && !isCrop;
+  const isPrintedHoodie = typeKey === 'printed hoodie';
+  const isPrinted = typeKey.includes('printed') && !isCrop && !isPrintedHoodie;
   const isRegular = isPrinted && typeKey.includes('regular');
   const isOversized = typeKey === 'oversized';
   const isPolo = typeKey === 'polo';
   const isShirt = typeKey === 'boxy shirt';
-  const isHoodie = typeKey === 'hoodie';
+  const isHoodie = typeKey === 'hoodie' || isPrintedHoodie;
+  /* Printed hoodies carry a design name (Born to Fly, Lost in Space, Unleash Greatness) */
+  const hoodieDesign = isPrintedHoodie ? (qs.get('design') || productData.product.replace(/\s*Hoodie$/i, '')) : '';
+  const hoodieName = color => isPrintedHoodie ? `${hoodieDesign} Hoodie` : `${color} Hoodie`;
   /* Printed tees are oversized unless the type says "regular" (the regular-fit printed series). Crop tops are cropped fit. Boxy shirts are boxy fit. Hoodies are relaxed fit. */
   let selectedFit = isHoodie ? 'Relaxed' : isShirt ? 'Boxy' : isCrop ? 'Cropped' : (isPrinted ? (isRegular ? 'Regular' : 'Oversized') : (isOversized ? 'Oversized' : 'Regular'));
   let selectedColor = productData.color;
@@ -414,6 +418,21 @@
   'Maroon': {image:'hoodie-maroon-front.png', image2:'hoodie-maroon-back.png'},
   'Red': {image:'hoodie-red-front.png', image2:'hoodie-red-back.png'}
   };
+  /* PRINTED HOODIES: 3 designs. Prices are per design. Lost in Space uses the plain black hoodie front photo. */
+  const printedHoodieVariants = {
+    'Born to Fly': [
+      {color:'White', image:'Born_to_fly_white_front.png', image2:'Born_to_fly_white_back.png'},
+      {color:'Off White', image:'Born_to_fly_offwhite_front.png', image2:'Born_to_fly_offwhite_back.png'}
+    ],
+    'Lost in Space': [
+      {color:'Navy', image:'hoodie-black-front.png', image2:'Lost_in_space_navy_blye_back.png'}
+    ],
+    'Unleash Greatness': [
+      {color:'Black', image:'Unleash_greatness_black_front.png', image2:'Unleash_greatness_black_back.png'},
+      {color:'Navy', image:'Unleash_greatness_navyblue_front.png', image2:'Unleash_greatness_navy_blue_back.png'}
+    ]
+  };
+  const PRINTED_HOODIE_PRICES = {'Born to Fly':799, 'Lost in Space':749, 'Unleash Greatness':749};
   const printedVariants = {
     'Confidence': [{color:'Off White',image:'confidence-front-off-white.png',image2:'confidence-back-off-white.png'}],
     'Unseen': [{color:'White',image:'un_white_f.png',image2:'un_white_b.png'},{color:'Royal Blue',image:'un_blue_f.png',image2:'un_blue_b.png'},{color:'Black',image:'un_black_f.png',image2:'un_black_b.png'}],
@@ -458,7 +477,8 @@
     'Vintage': [{color:'White',image:'Vintage White Crop Top-front.jpeg',image2:'Glorious Butterfly White Crop Top-back.jpeg'},{color:'Red',image:'Vintage Red Crop Top-front.jpeg',image2:'Self Love Red Crop Top-back.jpeg'},{color:'Black',image:'Vintage Black Crop Top-front.jpeg',image2:'Self Love Black Crop Top-back.jpeg'}]
   };
   const toList = obj => Object.keys(obj).map(color => ({color, ...obj[color]}));
-  let variants = isOversized ? toList(oversizedVariants) : isPolo ? toList(poloVariants) : isShirt ? toList(shirtVariants) : isHoodie ? toList(hoodieVariants)
+  const hoodieList = () => isPrintedHoodie ? (printedHoodieVariants[hoodieDesign] || printedHoodieVariants['Born to Fly']) : toList(hoodieVariants);
+  let variants = isOversized ? toList(oversizedVariants) : isPolo ? toList(poloVariants) : isShirt ? toList(shirtVariants) : isHoodie ? hoodieList()
     : (printedVariants[productData.product] || [{color:productData.color,image:productData.image,image2:productData.image2}]);
 
   /* Old hoodie links may say "Navy Blue" or "Gray": treat them as Navy / Grey */
@@ -466,7 +486,7 @@
   const wantedColor = isHoodie ? (colorAlias[productData.color.toLowerCase()] || productData.color.toLowerCase()) : productData.color.toLowerCase();
   const matchingVariant = variants.find(v => v.color.toLowerCase() === wantedColor) || variants[0];
   selectedColor = matchingVariant.color;
-  if(isHoodie){ productData.product = `${selectedColor} Hoodie`; }
+  if(isHoodie){ productData.product = hoodieName(selectedColor); }
   /* For hoodies always use the photos of the chosen colour (old links carried beige/black photos) */
   selectedImages = isHoodie
     ? [matchingVariant.image, matchingVariant.image2].filter(Boolean)
@@ -478,6 +498,7 @@
     if(isRegular) return {material:REGULAR_SPECS.material,gsm:REGULAR_SPECS.gsm,fit:'Regular Fit',description:'Printed regular-fit T-shirt with a front print and a plain back.'};
     if(isShirt) return {material:'Premium Fabric',gsm:'160 GSM',fit:'Boxy Fit',description:'Premium boxy-fit shirt with a relaxed, structured drape.'};
     if(isCrop) return {material:'95% Cotton, 5% Lycra',gsm:'220 GSM',fit:'Cropped Fit',description:'Printed stretch-cotton crop top with a soft, comfortable cropped fit.'};
+    if(isPrintedHoodie) return {material:'88% Cotton, 12% Polyester — Brushed Fleece',gsm:'320 GSM',fit:'Relaxed Fit',description:'Heavyweight 320 GSM brushed-fleece printed hoodie (88% cotton, 12% polyester) with a relaxed fit for layering.'};
     if(isPrinted) return {material:'100% Pure Cotton — French Terry',gsm:'240 GSM',fit:'Oversized / Drop Shoulder',description:'Printed heavyweight pure-cotton French terry T-shirt with a relaxed oversized fit.'};
     if(isPolo) return {material:'Poly-Cotton — 90% Cotton, 10% Polyester',gsm:'220 GSM',fit:'Regular Polo Fit',description:'Breathable poly-cotton polo designed for a clean everyday fit.'};
     if(isOversized) return {material:'100% Pure Cotton — French Terry',gsm:'240 GSM',fit:'Oversized / Drop Shoulder',description:'Heavyweight pure-cotton French terry T-shirt with a relaxed oversized streetwear fit.'};
@@ -500,7 +521,7 @@
     $('materialDetail').textContent = s.material;
     $('gsmDetail').textContent = s.gsm;
     $('fitDetail').textContent = s.fit;
-    $('productCategory').textContent = isShirt ? 'Boxy Shirt' : isCrop ? 'Printed Crop Top' : isHoodie ? 'Hoodie' : (isPrinted ? `Printed ${selectedFit} T-Shirt` : `${productData.type} Collection`);
+    $('productCategory').textContent = isShirt ? 'Boxy Shirt' : isCrop ? 'Printed Crop Top' : isPrintedHoodie ? 'Printed Hoodie' : isHoodie ? 'Hoodie' : (isPrinted ? `Printed ${selectedFit} T-Shirt` : `${productData.type} Collection`);
     const xsBtn = document.querySelector('.size-btn[data-size="XS"]');
     const xxlBtn = document.querySelector('.size-btn[data-size="2XL"]');
     if(isCrop){
@@ -526,6 +547,7 @@
   /* Same prices as prices.js and server.js. Used only if prices.js is missing. */
   const HOODIE_PRICE_BACKUP = {'Navy':649,'White':599,'Black':599,'Off White':549,'Grey':599,'Maroon':599,'Red':549};
   function priceOf(color){
+    if(isPrintedHoodie) return PRINTED_HOODIE_PRICES[hoodieDesign] != null ? PRINTED_HOODIE_PRICES[hoodieDesign] : (Number(productData.price) || 0);
     try {
       if(window.AARAMBH_PRICES){
         const v = window.AARAMBH_PRICES.get('Hoodie', `${color} Hoodie`, color);
@@ -544,7 +566,8 @@
     productData.price = unit;
     $('productPrice').textContent = `₹${unit}`;
     $('mobileProductPrice').textContent = `₹${unit}`;
-    $('priceTotalLabel').textContent = qty > 1 ? `${selectedColor} Hoodie × ${qty}` : `${selectedColor} Hoodie`;
+    const label = isPrintedHoodie ? `${hoodieDesign} Hoodie · ${selectedColor}` : `${selectedColor} Hoodie`;
+    $('priceTotalLabel').textContent = qty > 1 ? `${label} × ${qty}` : label;
     $('priceTotalValue').textContent = `₹${unit * qty}`;
   }
   $('priceRows').addEventListener('click', e => {
@@ -625,7 +648,7 @@
     selectedColor = v.color;
     if(isOversized){ productData.product = `${selectedColor} Oversized Tee`; setTitle(); }
     if(isShirt){ productData.product = `${selectedColor} Boxy Shirt`; setTitle(); }
-    if(isHoodie){ productData.product = `${selectedColor} Hoodie`; setTitle(); }
+    if(isHoodie){ productData.product = hoodieName(selectedColor); setTitle(); }
     renderSwatches();
     renderGallery([v.image, v.image2].filter(Boolean));
     try {
@@ -679,8 +702,12 @@
     {"product":"Maroon Oversized Tee","type":"Oversized","color":"Maroon","price":"399","image":"MAROON_FRONT.png","image2":"MAROON_BACK.png","categoryPage":"oversized.html"},
     {"product":"Navy Blue Oversized Tee","type":"Oversized","color":"Navy Blue","price":"399","image":"NAVY_BLUE_FRONT.png","image2":"NAVY_BLUE_BACK.png","categoryPage":"oversized.html"},
     {"product":"Off White Oversized Tee","type":"Oversized","color":"Off White","price":"385","image":"OFF_WHITE_FRONT.png","image2":"OFF-WHITE-BACK.png","categoryPage":"oversized.html"},
-     /* Hoodies */
-    {"product":"Navy Hoodie","type":"Hoodie","color":"Navy","price":"649","image":"hoodie-navy-blue-front.png","image2":"hoodie-navy-back.png","categoryPage":"hoodie.html"},
+     /* Printed hoodies */
+    {"product":"Born to Fly Hoodie","design":"Born to Fly","type":"Printed Hoodie","color":"White","price":"799","image":"Born_to_fly_white_front.png","image2":"Born_to_fly_white_back.png","categoryPage":"hoodie.html"},
+    {"product":"Lost in Space Hoodie","design":"Lost in Space","type":"Printed Hoodie","color":"Navy","price":"749","image":"hoodie-black-front.png","image2":"Lost_in_space_navy_blye_back.png","categoryPage":"hoodie.html"},
+    {"product":"Unleash Greatness Hoodie","design":"Unleash Greatness","type":"Printed Hoodie","color":"Black","price":"749","image":"Unleash_greatness_black_front.png","image2":"Unleash_greatness_black_back.png","categoryPage":"hoodie.html"},
+     /* Plain hoodies */
+    {"product":"Navy Hoodie","type":"Hoodie","color":"Navy","price":"649","image":"hoodie-navy-blue-front.png","image2":"hoodie-navy-blue-back.png","categoryPage":"hoodie.html"},
     {"product":"White Hoodie","type":"Hoodie","color":"White","price":"599","image":"hoodie-white-front.png","image2":"hoodie-white-back.png","categoryPage":"hoodie.html"},
     {"product":"Black Hoodie","type":"Hoodie","color":"Black","price":"599","image":"hoodie-black-front.png","image2":"hoodie-black-back.png","categoryPage":"hoodie.html"},
     {"product":"Off White Hoodie","type":"Hoodie","color":"Off White","price":"549","image":"hoodie-offwhite-front.png","image2":"hoodie-offwhite-back.png","categoryPage":"hoodie.html"},
@@ -732,12 +759,13 @@
 
   function variantsFor(item){
     const k = item.type.toLowerCase();
-    return printedVariants[item.product] || (k === 'oversized' ? toList(oversizedVariants) : k === 'polo' ? toList(poloVariants) : k === 'boxy shirt' ? toList(shirtVariants) : k === 'hoodie' ? toList(hoodieVariants) : [{color:item.color,image:item.image,image2:item.image2}]);
+    return printedVariants[item.product] || (k === 'oversized' ? toList(oversizedVariants) : k === 'polo' ? toList(poloVariants) : k === 'boxy shirt' ? toList(shirtVariants) : k === 'printed hoodie' ? (printedHoodieVariants[item.design] || [{color:item.color,image:item.image,image2:item.image2}]) : k === 'hoodie' ? toList(hoodieVariants) : [{color:item.color,image:item.image,image2:item.image2}]);
   }
   const currentName = productData.product.toLowerCase();
-  const sameCategory = visibleCatalog.filter(i => i.product.toLowerCase() !== currentName && i.type.toLowerCase() === typeKey);
+  const sameCategory = visibleCatalog.filter(i => i.product.toLowerCase() !== currentName && (isHoodie ? i.type.toLowerCase().includes('hoodie') : i.type.toLowerCase() === typeKey));
   const otherTshirts = visibleCatalog.filter(i => i.product.toLowerCase() !== currentName && !i.type.toLowerCase().includes('hoodie'));
   const relatedItems = [...sameCategory, ...otherTshirts.filter(x => !sameCategory.includes(x))].slice(0,4);
+  if(isHoodie) $('relatedTitle').textContent = 'MORE HOODIES';
   $('relatedGrid').innerHTML = relatedItems.map((item, n) => {
     const iv = variantsFor(item);
     const first = iv.find(v => v.color.toLowerCase() === item.color.toLowerCase()) || iv[0];
@@ -812,7 +840,7 @@
       {name:'Polos', href:'polo.html', note:'Collar tees', keys:'polo polos collar'},
       {name:'Oversized', href:'oversized.html', note:'Plain drop-shoulder tees', keys:'oversized plain drop shoulder'},
       {name:'Printed', href:'printed.html', note:'Graphic, anime and regular fit tees', keys:'printed graphic anime regular tee tees'},
-      {name:'Hoodies', href:'hoodie.html', note:'Heavy-weight hoodies', keys:'hoodie hoodies'},
+      {name:'Hoodies', href:'hoodie.html', note:'Plain and printed heavy-weight hoodies', keys:'hoodie hoodies printed'},
       {name:'Shirts', href:'shirt.html', note:'Boxy-fit shirts', keys:'shirt shirts boxy'}
     ];
     if(cropLive) collections.push({name:'Ladies', href:'croptop.html', note:'Printed crop tops', keys:'ladies women womens girls crop top tops'});
@@ -823,10 +851,10 @@
       return byQuery || v.find(x => x.color.toLowerCase() === item.color.toLowerCase()) || v[0];
     }
     const hrefFor = (item, tokens) => { const f = pick(item, tokens); return 'product.html?' + new URLSearchParams({...item, color:f.color, image:f.image, image2:f.image2 || f.image}).toString(); };
-    const label = item => { const k = item.type.toLowerCase(); return k.includes('crop') ? 'Crop top' : k.includes('regular') ? 'Regular fit tee' : k.includes('printed') ? 'Printed tee' : k === 'oversized' ? 'Oversized tee' : k === 'polo' ? 'Polo' : k === 'boxy shirt' ? 'Boxy shirt' : item.type; };
-    const items = visibleCatalog.filter(i => !i.type.toLowerCase().includes('hoodie')).map(i => {
+    const label = item => { const k = item.type.toLowerCase(); return k.includes('hoodie') ? 'Printed hoodie' : k.includes('crop') ? 'Crop top' : k.includes('regular') ? 'Regular fit tee' : k.includes('printed') ? 'Printed tee' : k === 'oversized' ? 'Oversized tee' : k === 'polo' ? 'Polo' : k === 'boxy shirt' ? 'Boxy shirt' : item.type; };
+    const items = visibleCatalog.filter(i => !i.type.toLowerCase().includes('hoodie') || i.type.toLowerCase() === 'printed hoodie').map(i => {
       const v = variantsFor(i);
-      return {item:i, variants:v, hay:[i.product, i.type, i.categoryPage.replace('.html',''), 'tee t-shirt tshirt', (/crop/i.test(i.type) ? 'ladies women womens girls crop top' : ''), ...(i.type.toLowerCase() === 'oversized' ? [i.color] : v.map(x => x.color))].join(' ').toLowerCase()};
+      return {item:i, variants:v, hay:[i.product, i.type, i.categoryPage.replace('.html',''), (/hoodie/i.test(i.type) ? 'hoodie hoodies' : 'tee t-shirt tshirt'), (/crop/i.test(i.type) ? 'ladies women womens girls crop top' : ''), ...(i.type.toLowerCase() === 'oversized' ? [i.color] : v.map(x => x.color))].join(' ').toLowerCase()};
     });
     const hit = (hay, t) => hay.split(/[^a-z0-9]+/).some(w => w.startsWith(t));
     let rows = [], active = -1;
@@ -887,7 +915,7 @@
   var q = function (s) { return document.querySelector(s); };
   var qs2 = new URLSearchParams(location.search);
   var type = (qs2.get('type') || '').toLowerCase();
-  var isHoodie2 = type === 'hoodie';
+  var isHoodie2 = type === 'hoodie' || type === 'printed hoodie';
   var isCrop2 = type.indexOf('crop') > -1;
   var isPrinted2 = type.indexOf('printed') > -1 || isCrop2;
   var isRegular2 = isPrinted2 && type.indexOf('regular') > -1;

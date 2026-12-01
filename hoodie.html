@@ -162,7 +162,7 @@
     .color-filter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .cf-label, .sort span { font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
     .cf { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.03); border: 1px solid var(--border); color: var(--text); border-radius: 100px; padding: 7px 14px 7px 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; transition: border-color .25s, background .25s; }
-    .cf[data-color="any"] { padding-left: 14px; }
+    .cf[data-color="any"], .cf[data-kind] { padding-left: 14px; }
     .cf i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); display: inline-block; }
     .cf:hover { border-color: rgba(244,119,46,.5); }
     .cf.active { border-color: var(--amber); background: rgba(255,178,56,.12); }
@@ -340,17 +340,18 @@
     <h1>HOODIE<br><span>COLLECTION</span></h1>
     <p>Heavy. Warm. Street.</p>
     <div class="header-meta">
-      <span class="meta-chip hot">New Colours</span>
-      <span class="meta-chip">7 Colours</span>
+      <span class="meta-chip hot">New: Printed Hoodies</span>
+      <span class="meta-chip">3 Designs</span>
+      <span class="meta-chip">7 Plain Colours</span>
     </div>
     <a class="hero-cta" href="#designs">Shop hoodies</a>
   </header>
 
   <div class="ticker-wrap">
     <div class="ticker">
-      <span>Cash on Delivery</span><span>Heavy Hoodies</span><span>AARAMBH</span>
+      <span>Printed Hoodies</span><span>Cash on Delivery</span><span>Heavy Hoodies</span><span>AARAMBH</span>
       <span>7 Colours</span><span>Relaxed Fit</span><span>3-Day Size Exchange</span>
-      <span>Cash on Delivery</span><span>Heavy Hoodies</span><span>AARAMBH</span>
+      <span>Printed Hoodies</span><span>Cash on Delivery</span><span>Heavy Hoodies</span><span>AARAMBH</span>
       <span>7 Colours</span><span>Relaxed Fit</span><span>3-Day Size Exchange</span>
     </div>
   </div>
@@ -363,18 +364,18 @@
   </div>
 
   <!-- SPOTLIGHT -->
-  <section class="spotlight" id="latestDrop" aria-roledescription="carousel" aria-label="Hoodie colours">
+  <section class="spotlight" id="latestDrop" aria-roledescription="carousel" aria-label="New printed hoodies">
     <div class="spot-top">
       <div>
         <span class="justdropped-badge">Just dropped</span>
-        <h2 class="section-title" style="margin:14px 0 0;">LATEST HOODIES</h2>
+        <h2 class="section-title" style="margin:14px 0 0;">NEW PRINTED HOODIES</h2>
       </div>
       <div class="spot-nav">
         <button class="spot-arrow" id="spotPrev" type="button" aria-label="Previous hoodie">&#8592;</button>
         <button class="spot-arrow" id="spotNext" type="button" aria-label="Next hoodie">&#8594;</button>
       </div>
     </div>
-    <div class="spot-viewport" id="spotViewport" tabindex="0" aria-label="Hoodies. Swipe or use the arrow keys.">
+    <div class="spot-viewport" id="spotViewport" tabindex="0" aria-label="Printed hoodies. Swipe or use the arrow keys.">
       <div class="spot-track" id="spotTrack"></div>
     </div>
     <div class="spot-dots" id="spotDots" role="group" aria-label="Choose a hoodie"></div>
@@ -396,6 +397,9 @@
     </div>
     <div class="finder-bar" id="finderBar">
       <div class="finder-row">
+        <div class="color-filter" role="group" aria-label="Filter by style" id="kindFilter"></div>
+      </div>
+      <div class="finder-row">
         <div class="color-filter" role="group" aria-label="Filter by colour" id="colorFilter"></div>
         <label class="sort"><span>Sort</span>
           <select id="sortSelect">
@@ -410,12 +414,12 @@
       <span><strong>Relaxed fit</strong> Comfortable premium hoodie, great for layering</span>
       <span><strong>Sizes</strong> S to 2XL</span>
     </div>
-    <p class="finder-count" id="finderCount" aria-live="polite">Showing 7 hoodies</p>
+    <p class="finder-count" id="finderCount" aria-live="polite">Showing all hoodies</p>
 
     <div class="tee-grid" id="teeGrid"></div>
 
     <div class="tee-empty" id="teeEmpty" hidden>
-      <p>No hoodie matches that colour yet.</p>
+      <p>No hoodie matches that filter yet.</p>
       <button type="button" class="buy-now-btn" id="resetFilters">Show all hoodies</button>
     </div>
   </section>
@@ -448,8 +452,8 @@
   </footer>
 
   <script>
-    // ===== HOODIE LIST: the photo names must match the ones in product.html =====
-    const HOODIES = [
+    // ===== PLAIN HOODIES: the photo names must match the ones in product.html =====
+    const PLAIN = [
       { color: 'Navy',      hex: '#000080', tint: '0,0,128',     image: 'hoodie-navy-blue-front.png',     image2: 'hoodie-navy-blue-back.png' },
       { color: 'White',     hex: '#f5f3ee', tint: '160,160,170', image: 'hoodie-white-front.png',    image2: 'hoodie-white-back.png' },
       { color: 'Black',     hex: '#111111', tint: '120,120,130', image: 'hoodie-black-front.png',    image2: 'hoodie-black-back.png' },
@@ -457,6 +461,25 @@
       { color: 'Grey',      hex: '#9DA1A2', tint: '157,161,162', image: 'hoodie-grey-front.png',     image2: 'hoodie-grey-back.png' },
       { color: 'Maroon',    hex: '#741320', tint: '116,19,32',   image: 'hoodie-maroon-front.png',   image2: 'hoodie-maroon-back.png' },
       { color: 'Red',       hex: '#b51f2e', tint: '181,31,46',   image: 'hoodie-red-front.png',      image2: 'hoodie-red-back.png' }
+    ];
+
+    // ===== PRINTED HOODIES: the photo names must match the ones in product.html =====
+    const PRINTED = [
+      { design: 'Born to Fly', color: 'White', hex: '#f5f3ee', tint: '200,40,50', price: 799,
+        image: 'Born_to_fly_white_front.png', image2: 'Born_to_fly_white_back.png',
+        blurb: 'Born To Fly, Never To Follow in red script on the front, with a full eagle print across the back.' },
+      { design: 'Born to Fly', color: 'Off White', hex: '#e6dfcc', tint: '200,60,50', price: 799,
+        image: 'Born_to_fly_offwhite_front.png', image2: 'Born_to_fly_offwhite_back.png',
+        blurb: 'Born To Fly, Never To Follow in red script on the front, with a full eagle print across the back.' },
+      { design: 'Lost in Space', color: 'Navy', hex: '#000080', tint: '20,120,220', price: 749,
+        image: 'hoodie-black-front.png', image2: 'Lost_in_space_navy_blye_back.png',
+        blurb: 'Plain front with a bold LOST IN SPACE planet print on the back.' },
+      { design: 'Unleash Greatness', color: 'Black', hex: '#111111', tint: '120,80,230', price: 749,
+        image: 'Unleash_greatness_black_front.png', image2: 'Unleash_greatness_black_back.png',
+        blurb: 'UNLEASH Greatness in purple on the front, with a flying doves print on the back.' },
+      { design: 'Unleash Greatness', color: 'Navy', hex: '#000080', tint: '120,80,230', price: 749,
+        image: 'Unleash_greatness_navyblue_front.png', image2: 'Unleash_greatness_navy_blue_back.png',
+        blurb: 'UNLEASH Greatness in purple on the front, with a flying doves print on the back.' }
     ];
 
     // Same prices as prices.js and server.js. Used only if prices.js is missing.
@@ -470,7 +493,14 @@
       } catch (e) {}
       return PRICE_BACKUP[color] || 0;
     }
-    HOODIES.forEach((h, n) => { h.name = h.color + ' Hoodie'; h.price = priceOf(h.color); h.order = n + 1; });
+
+    // One list for everything: printed hoodies first, then plain hoodies
+    const HOODIES = [
+      ...PRINTED.map(p => ({ ...p, kind: 'printed', name: p.design + ' Hoodie', title: p.design })),
+      ...PLAIN.map(p => ({ ...p, kind: 'plain', name: p.color + ' Hoodie', title: p.color + ' Hoodie', price: priceOf(p.color), blurb: 'Relaxed fit premium hoodie. Front & back photos included.' }))
+    ];
+    HOODIES.forEach((h, n) => { h.id = n; h.order = n + 1; });
+    const SPOT = HOODIES.filter(h => h.kind === 'printed');
 
     // ===== image fallback: tries .png, .jpg, .jpeg, then a placeholder =====
     const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="100%" height="100%" fill="#101018"/><text x="50%" y="50%" fill="#9A96A8" font-family="sans-serif" font-size="32" text-anchor="middle">Image coming soon</text></svg>');
@@ -486,38 +516,48 @@
       img.src = img._queue.shift() || FALLBACK_IMG;
     }, true);
 
-    // ===== BUILD CARDS, SLIDES, DOTS AND COLOUR FILTER =====
-    document.getElementById('teeGrid').innerHTML = HOODIES.map(h => `<article class="tee-card" data-id="${h.color}" data-price="${h.price}" data-colors="${h.color}" data-order="${h.order}">
+    // ===== BUILD CARDS, SLIDES, DOTS AND FILTERS =====
+    document.getElementById('teeGrid').innerHTML = HOODIES.map(h => `<article class="tee-card" data-id="${h.id}" data-kind="${h.kind}" data-price="${h.price}" data-colors="${h.color}" data-order="${h.order}">
         <div class="card-media">
-          <div class="slide-track"><img src="${h.image}" alt="AARAMBH ${h.name} front" loading="lazy"><img src="${h.image2}" alt="AARAMBH ${h.name} back" loading="lazy"></div>
-          <span class="card-badge">Hoodie</span>
+          <div class="slide-track"><img src="${h.image}" alt="AARAMBH ${h.name} ${h.color} front" loading="lazy"><img src="${h.image2}" alt="AARAMBH ${h.name} ${h.color} back" loading="lazy"></div>
+          <span class="card-badge">${h.kind === 'printed' ? 'Printed Hoodie' : 'Hoodie'}</span>
           <div class="view-toggle" data-view="front" role="group" aria-label="Choose view"><span class="vt-glider" aria-hidden="true"></span><button type="button" class="vt-btn active" data-view="front" aria-pressed="true">Front</button><button type="button" class="vt-btn" data-view="back" aria-pressed="false">Back</button></div>
         </div>
         <div class="card-body">
-          <h3>${h.name}</h3>
-          <p class="card-blurb">Relaxed fit premium hoodie. Front &amp; back photos included.</p>
+          <h3>${h.title}</h3>
+          <p class="card-blurb">${h.blurb}</p>
           <div class="color-row"><span class="color-label">Colour</span><div class="swatches"><span class="swatch" style="background:${h.hex};"></span></div><span class="selected-color">${h.color}</span></div>
-          <div class="buy-row"><div class="price">₹${h.price}</div><button class="buy-now-btn" type="button" data-color="${h.color}">Buy now</button></div>
+          <div class="buy-row"><div class="price">₹${h.price}</div><button class="buy-now-btn" type="button" data-id="${h.id}">Buy now</button></div>
         </div>
       </article>`).join('');
 
-    const total = HOODIES.length;
-    document.getElementById('spotTrack').innerHTML = HOODIES.map((h, n) => `<article class="spot-slide" data-color="${h.color}" style="--tint:${h.tint}" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${total}">
+    const total = SPOT.length;
+    document.getElementById('spotTrack').innerHTML = SPOT.map((h, n) => `<article class="spot-slide" data-id="${h.id}" style="--tint:${h.tint}" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${total}">
           <div class="spot-info">
-            <span class="spot-tag">Hoodie</span>
-            <h3>${h.name}</h3>
-            <p>Relaxed fit premium hoodie, great for layering. Front &amp; back photos included.</p>
+            <span class="spot-tag">Printed Hoodie</span>
+            <h3>${h.design}</h3>
+            <p>${h.blurb}</p>
             <div class="spot-colors"><span class="color-label">Colour</span><div class="swatches"><span class="swatch" style="background:${h.hex};"></span></div><span class="spot-colorname">${h.color}</span></div>
             <div class="spot-price">₹${h.price}</div>
-            <div class="spot-actions"><button class="buy-now-btn spot-buy" type="button" data-color="${h.color}">Buy now</button><a class="spot-ghost" href="#designs">Browse all hoodies</a></div>
+            <div class="spot-actions"><button class="buy-now-btn spot-buy" type="button" data-id="${h.id}">Buy now</button><a class="spot-ghost" href="#designs">Browse all hoodies</a></div>
           </div>
           <div class="spot-art">
-            <figure><img src="${h.image}" alt="${h.name} front" decoding="async" draggable="false"><figcaption>Front</figcaption></figure>
-            <figure><img src="${h.image2}" alt="${h.name} back" decoding="async" draggable="false"><figcaption>Back</figcaption></figure>
+            <figure><img src="${h.image}" alt="${h.name} ${h.color} front" decoding="async" draggable="false"><figcaption>Front</figcaption></figure>
+            <figure><img src="${h.image2}" alt="${h.name} ${h.color} back" decoding="async" draggable="false"><figcaption>Back</figcaption></figure>
           </div>
         </article>`).join('');
-    document.getElementById('spotDots').innerHTML = HOODIES.map((h, n) => `<button type="button" class="spot-dot${n === 0 ? ' active' : ''}" data-i="${n}" aria-label="${h.name}"><span class="spot-dot-name">${h.color}</span></button>`).join('');
-    document.getElementById('colorFilter').innerHTML = '<span class="cf-label">Colour</span><button class="cf active" type="button" data-color="any" aria-pressed="true">Any</button>' + HOODIES.map(h => `<button class="cf" type="button" data-color="${h.color}" aria-pressed="false"><i style="background:${h.hex}"></i>${h.color}</button>`).join('');
+    document.getElementById('spotDots').innerHTML = SPOT.map((h, n) => `<button type="button" class="spot-dot${n === 0 ? ' active' : ''}" data-i="${n}" aria-label="${h.name} in ${h.color}"><span class="spot-dot-name">${h.design} · ${h.color}</span></button>`).join('');
+
+    // style filter (All / Printed / Plain)
+    document.getElementById('kindFilter').innerHTML = '<span class="cf-label">Style</span>' +
+      '<button class="cf active" type="button" data-kind="any" aria-pressed="true">All</button>' +
+      '<button class="cf" type="button" data-kind="printed" aria-pressed="false">Printed</button>' +
+      '<button class="cf" type="button" data-kind="plain" aria-pressed="false">Plain</button>';
+
+    // colour filter built from the colours that exist
+    const COLOR_LIST = [];
+    HOODIES.forEach(h => { if (!COLOR_LIST.find(c => c.color === h.color)) COLOR_LIST.push({ color: h.color, hex: h.hex }); });
+    document.getElementById('colorFilter').innerHTML = '<span class="cf-label">Colour</span><button class="cf active" type="button" data-color="any" aria-pressed="true">Any</button>' + COLOR_LIST.map(c => `<button class="cf" type="button" data-color="${c.color}" aria-pressed="false"><i style="background:${c.hex}"></i>${c.color}</button>`).join('');
 
     // ===== mobile menu =====
     const hamburger = document.getElementById('hamburger');
@@ -535,14 +575,15 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    // ===== BUY NOW: opens the product page, same as regular.html =====
-    function buyNow(color) {
-      const h = HOODIES.find(x => x.color === color);
+    // ===== BUY NOW: opens the product page =====
+    function buyNow(id) {
+      const h = HOODIES.find(x => x.id === Number(id));
       if (!h) return;
-      const params = new URLSearchParams({ product: h.name, type: 'Hoodie', color: h.color, price: String(h.price), image: h.image, image2: h.image2 });
-      window.location.href = 'product.html?' + params.toString();
+      const data = { product: h.name, type: h.kind === 'printed' ? 'Printed Hoodie' : 'Hoodie', color: h.color, price: String(h.price), image: h.image, image2: h.image2 };
+      if (h.kind === 'printed') data.design = h.design;
+      window.location.href = 'product.html?' + new URLSearchParams(data).toString();
     }
-    document.querySelectorAll('#teeGrid .buy-now-btn').forEach(btn => { btn.onclick = () => buyNow(btn.dataset.color); });
+    document.querySelectorAll('#teeGrid .buy-now-btn').forEach(btn => { btn.onclick = () => buyNow(btn.dataset.id); });
 
     // ===== CARD FRONT / BACK SLIDER =====
     function setView(media, view) {
@@ -627,7 +668,7 @@
     });
     spotTrack.addEventListener('click', e => {
       const buy = e.target.closest('.spot-buy');
-      if (buy) buyNow(buy.dataset.color);
+      if (buy) buyNow(buy.dataset.id);
     });
 
     // drag / swipe
@@ -657,15 +698,15 @@
     window.addEventListener('pointercancel', endDrag);
     goSpot(0);
 
-    // ===== FINDER: colour filter + sort =====
+    // ===== FINDER: style filter + colour filter + sort =====
     const grid = document.getElementById('teeGrid');
     const cards = [...grid.querySelectorAll('.tee-card')];
-    const state = { color: 'any', sort: 'featured' };
+    const state = { kind: 'any', color: 'any', sort: 'featured' };
 
     function applyFilters(animate = true) {
       const visible = [];
       cards.forEach(card => {
-        const ok = state.color === 'any' || card.dataset.colors === state.color;
+        const ok = (state.kind === 'any' || card.dataset.kind === state.kind) && (state.color === 'any' || card.dataset.colors === state.color);
         card.hidden = !ok;
         if (ok) visible.push(card);
       });
@@ -680,18 +721,25 @@
       document.getElementById('finderCount').textContent = `Showing ${visible.length} of ${cards.length} hoodies`;
       document.getElementById('teeEmpty').hidden = visible.length > 0;
     }
+    document.getElementById('kindFilter').addEventListener('click', e => {
+      const b = e.target.closest('.cf'); if (!b) return;
+      document.querySelectorAll('#kindFilter .cf').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
+      state.kind = b.dataset.kind; applyFilters();
+    });
     document.getElementById('colorFilter').addEventListener('click', e => {
       const b = e.target.closest('.cf'); if (!b) return;
-      document.querySelectorAll('.cf').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('#colorFilter .cf').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
       state.color = b.dataset.color; applyFilters();
     });
     document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; applyFilters(); });
     document.getElementById('resetFilters').addEventListener('click', () => {
-      state.color = 'any'; state.sort = 'featured';
+      state.kind = 'any'; state.color = 'any'; state.sort = 'featured';
       document.getElementById('sortSelect').value = 'featured';
-      document.querySelectorAll('.cf').forEach(x => { const on = x.dataset.color === 'any'; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('#kindFilter .cf').forEach(x => { const on = x.dataset.kind === 'any'; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('#colorFilter .cf').forEach(x => { const on = x.dataset.color === 'any'; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
       applyFilters();
     });
+    applyFilters(false);
 
     // ===== custom cursor, reveal, navbar =====
     const cursor = document.getElementById('cursor');

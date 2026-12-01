@@ -44,12 +44,25 @@
     },
     hoodie: {
       base: 599,
+      /* Printed hoodies are priced by design (the same price for every colour of that design).
+         Both the short design name and the full product name are listed, because the hoodie
+         page card shows the short name and the product page uses the full name. */
+      designs: {
+        'Born to Fly': 799,
+        'Born to Fly Hoodie': 799,
+        'Lost in Space': 749,
+        'Lost in Space Hoodie': 749,
+        'Unleash Greatness': 749,
+        'Unleash Greatness Hoodie': 749
+      },
+      /* Plain hoodies are priced by colour */
       colors: {
         'Navy': 649,
         'White': 599,
         'Black': 599,
         'Off White': 549,
         'Gray': 599,
+        'Grey': 599,
         'Maroon': 599,
         'Red': 549
       }
@@ -125,6 +138,7 @@
     return CACHE[g];
   }
 
+  /* "Printed Hoodie" contains the word hoodie, so printed hoodies land in the hoodie group */
   function groupOf(type) {
     var t = String(type || '').toLowerCase();
     if (t.indexOf('crop') > -1) return 'crop';

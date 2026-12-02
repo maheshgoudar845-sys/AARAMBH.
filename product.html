@@ -181,8 +181,8 @@
 
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;}}
 </style>
-</head>
 <script src="size-advisor.js"></script>
+</head>
 <body>
 <div id="navProgress"></div>
 <header class="site-head" id="siteHead">
@@ -368,7 +368,7 @@
   const isPolo = typeKey === 'polo';
   const isShirt = typeKey === 'boxy shirt';
   const isHoodie = typeKey === 'hoodie' || isPrintedHoodie;
-  /* Printed hoodies carry a design name (Born to Fly, Lost in Space, Unleash Greatness) */
+  /* Printed hoodies carry a design name (Born to Fly, Dr Doom, Lost in Space, Unleash Greatness) */
   const hoodieDesign = isPrintedHoodie ? (qs.get('design') || productData.product.replace(/\s*Hoodie$/i, '')) : '';
   const hoodieName = color => isPrintedHoodie ? `${hoodieDesign} Hoodie` : `${color} Hoodie`;
   /* Printed tees are oversized unless the type says "regular" (the regular-fit printed series). Crop tops are cropped fit. Boxy shirts are boxy fit. Hoodies are relaxed fit. */
@@ -407,7 +407,7 @@
     'Blue': {image:'Boxy Blue Shirt-front.jpeg', image2:'Boxy Blue Shirt-back.jpeg'},
     'Pink': {image:'Boxy fit Shirts-front.jpeg', image2:'Boxy fit Shirts-back.jpeg'}
   };
-  /* HOODIES: 7 colours. If your hoodie photos have different file names, change ONLY the names inside the quotes below.
+  /* HOODIES: 7 plain colours. These file names are the same as in hoodie.html.
      (.png / .jpg / .jpeg are tried automatically.) Until a photo exists, the page shows "Image coming soon". */
   const hoodieVariants = {
   'Navy': {image:'hoodie-navy-blue-front.png', image2:'hoodie-navy-blue-back.png'},
@@ -418,21 +418,25 @@
   'Maroon': {image:'hoodie-maroon-front.png', image2:'hoodie-maroon-back.png'},
   'Red': {image:'hoodie-red-front.png', image2:'hoodie-red-back.png'}
   };
-  /* PRINTED HOODIES: 3 designs. Prices are per design. Lost in Space uses the plain black hoodie front photo. */
+  /* PRINTED HOODIES: 4 designs. Prices are per design. File names are the same as in hoodie.html.
+     Lost in Space uses the plain black hoodie front photo. */
   const printedHoodieVariants = {
     'Born to Fly': [
-      {color:'White', image:'Born_to_fly_white_front.png', image2:'Born_to_fly_white_back.png'},
-      {color:'Off White', image:'Born_to_fly_offwhite_front.png', image2:'Born_to_fly_offwhite_back.png'}
+      {color:'White', image:'Born to fly white front.png', image2:'Born to fly white back.png'},
+      {color:'Off White', image:'Born to fly offwhite front.png', image2:'Born to fly offwhite back.png'}
+    ],
+    'Dr Doom': [
+      {color:'Black', image:'Dr Doom Front.png', image2:'Dr Doom Back.png'}
     ],
     'Lost in Space': [
-      {color:'Navy', image:'hoodie-black-front.png', image2:'Lost_in_space_navy_blye_back.png'}
+      {color:'Navy', image:'hoodie-black-front.png', image2:'Lost in space navy blye_back.png'}
     ],
     'Unleash Greatness': [
-      {color:'Black', image:'Unleash_greatness_black_front.png', image2:'Unleash_greatness_black_back.png'},
-      {color:'Navy', image:'Unleash_greatness_navyblue_front.png', image2:'Unleash_greatness_navy_blue_back.png'}
+      {color:'Black', image:'Unleash greatness black front.png', image2:'Unleash greatness black back.png'},
+      {color:'Navy', image:'Unleash greatness navyblue front.png', image2:'Unleash greatness navy blue back.png'}
     ]
   };
-  const PRINTED_HOODIE_PRICES = {'Born to Fly':799, 'Lost in Space':749, 'Unleash Greatness':749};
+  const PRINTED_HOODIE_PRICES = {'Born to Fly':799, 'Dr Doom':799, 'Lost in Space':749, 'Unleash Greatness':749};
   const printedVariants = {
     'Confidence': [{color:'Off White',image:'confidence-front-off-white.png',image2:'confidence-back-off-white.png'}],
     'Unseen': [{color:'White',image:'un_white_f.png',image2:'un_white_b.png'},{color:'Royal Blue',image:'un_blue_f.png',image2:'un_blue_b.png'},{color:'Black',image:'un_black_f.png',image2:'un_black_b.png'}],
@@ -702,9 +706,10 @@
     {"product":"Maroon Oversized Tee","type":"Oversized","color":"Maroon","price":"399","image":"MAROON_FRONT.png","image2":"MAROON_BACK.png","categoryPage":"oversized.html"},
     {"product":"Navy Blue Oversized Tee","type":"Oversized","color":"Navy Blue","price":"399","image":"NAVY_BLUE_FRONT.png","image2":"NAVY_BLUE_BACK.png","categoryPage":"oversized.html"},
     {"product":"Off White Oversized Tee","type":"Oversized","color":"Off White","price":"385","image":"OFF_WHITE_FRONT.png","image2":"OFF-WHITE-BACK.png","categoryPage":"oversized.html"},
-     /* Printed hoodies */
-    {"product":"Born to Fly Hoodie","design":"Born to Fly","type":"Printed Hoodie","color":"White","price":"799","image":"Born to fly white_front.png","image2":"Born to fly white back.png","categoryPage":"hoodie.html"},
-    {"product":"Lost in Space Hoodie","design":"Lost in Space","type":"Printed Hoodie","color":"Navy","price":"749","image":"hoodie-navy-blue-front.png","image2":"Lost in space navy blye back.png","categoryPage":"hoodie.html"},
+     /* Printed hoodies (file names match hoodie.html) */
+    {"product":"Born to Fly Hoodie","design":"Born to Fly","type":"Printed Hoodie","color":"White","price":"799","image":"Born to fly white front.png","image2":"Born to fly white back.png","categoryPage":"hoodie.html"},
+    {"product":"Dr Doom Hoodie","design":"Dr Doom","type":"Printed Hoodie","color":"Black","price":"799","image":"Dr Doom Front.png","image2":"Dr Doom Back.png","categoryPage":"hoodie.html"},
+    {"product":"Lost in Space Hoodie","design":"Lost in Space","type":"Printed Hoodie","color":"Navy","price":"749","image":"hoodie-black-front.png","image2":"Lost in space navy blye_back.png","categoryPage":"hoodie.html"},
     {"product":"Unleash Greatness Hoodie","design":"Unleash Greatness","type":"Printed Hoodie","color":"Black","price":"749","image":"Unleash greatness black front.png","image2":"Unleash greatness black back.png","categoryPage":"hoodie.html"},
      /* Plain hoodies */
     {"product":"Navy Hoodie","type":"Hoodie","color":"Navy","price":"649","image":"hoodie-navy-blue-front.png","image2":"hoodie-navy-blue-back.png","categoryPage":"hoodie.html"},
@@ -1320,9 +1325,8 @@
 <script>
 (function () {
   'use strict';
-  /* PUT YOUR RENDER SERVER ADDRESS HERE: the same address order.html uses, with no slash at the end.
-     Example: 'https://aarambh-api.onrender.com' */
-  var API_BASE = 'PASTE_YOUR_RENDER_URL_HERE';
+  /* Your Render server address (the same one order.html uses), with no slash at the end. */
+  var API_BASE = 'https://aarambh-api-plri.onrender.com';
 
   var $ = function (id) { return document.getElementById(id); };
   var work = $('tryWork');

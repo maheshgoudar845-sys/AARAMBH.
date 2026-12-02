@@ -46,10 +46,13 @@
       base: 599,
       /* Printed hoodies are priced by design (the same price for every colour of that design).
          Both the short design name and the full product name are listed, because the hoodie
-         page card shows the short name and the product page uses the full name. */
+         page card shows the short name and the product page uses the full name.
+         EVERY printed hoodie design must be listed here, otherwise it falls back to its colour price. */
       designs: {
         'Born to Fly': 799,
         'Born to Fly Hoodie': 799,
+        'Dr Doom': 799,
+        'Dr Doom Hoodie': 799,
         'Lost in Space': 749,
         'Lost in Space Hoodie': 749,
         'Unleash Greatness': 749,
@@ -98,7 +101,7 @@
         'Conquer Acid Wash': 649,
         'Spider Acid Wash': 669,
         'Explore Space Acid Wash': 679,
-         'Dr Doom': 549,
+        'Dr Doom': 549,
         /* Regular fit printed tees */
         'Snake Skull': 349,
         'Insane': 349,
@@ -111,9 +114,9 @@
         'Lost Garden': 429,
         'Japan Art': 449,
         'Valley': 499,
-         'Cathedral':449,
-       'Let-me-distract-you': 399,
-      'Owl-glass-art': 449,
+        'Cathedral': 449,
+        'Let-me-distract-you': 399,
+        'Owl-glass-art': 449
       },
       designColors: { /* 'Unseen|Black': 579, 'Grace|White': 619 */ }
     }

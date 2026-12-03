@@ -42,12 +42,18 @@
         'Pink': 689
       }
     },
+    /* Raglan tees are priced by design. Short name, full name and the
+       original file spelling are all listed so every page finds the price. */
     raglan: {
       base: 699,
-      colors: {
-        'Adernaline Raglan ': 649,
+      designs: {
+        'Gods Plan Raglan': 699,
+        'Gods Plan': 699,
         'Chaos Raglan': 699,
-        'Gods Plan': 699
+        'Chaos': 699,
+        'Adrenaline Raglan': 649,
+        'Adernaline Raglan': 649,
+        'Adrenaline': 649
       }
     },
     hoodie: {
@@ -149,9 +155,11 @@
     return CACHE[g];
   }
 
-  /* "Printed Hoodie" contains the word hoodie, so printed hoodies land in the hoodie group */
+  /* "Printed Hoodie" contains the word hoodie, so printed hoodies land in the hoodie group.
+     "Printed Raglan Tee" contains the word printed, so raglan is checked BEFORE printed. */
   function groupOf(type) {
     var t = String(type || '').toLowerCase();
+    if (t.indexOf('raglan') > -1) return 'raglan';
     if (t.indexOf('crop') > -1) return 'crop';
     if (t.indexOf('polo') > -1) return 'polo';
     if (t.indexOf('hoodie') > -1) return 'hoodie';

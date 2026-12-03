@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raglan Collection — AARAMBH</title>
+<meta name="description" content="AARAMBH Raglan tees: Gods Plan, Chaos and Adrenaline. Contrast sleeves, bold prints, front and back designs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#0f0f1a;--surface2:#15100c;--accent:#A90E02;--hi:#FFFACD;--hi-rgb:255,250,205;--acc-rgb:169,14,2;--text:#f0f0f0;--muted:#888;--border:rgba(255,255,255,.06)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+a:focus-visible,button:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 40px;background:rgba(8,8,16,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo img{height:44px;display:block}
+.nav-links{display:flex;gap:clamp(14px,2vw,30px);list-style:none;flex-wrap:wrap}
+.nav-links a{font:600 12px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s}
+.nav-links a:hover{color:var(--text)}
+.nav-links a.active{color:var(--accent)}
+.page-header{padding:90px 24px 56px;text-align:center;position:relative;overflow:hidden}
+.page-header::before{content:'';position:absolute;width:700px;height:700px;top:-200px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(var(--hi-rgb),.1),transparent 70%);pointer-events:none}
+.breadcrumb{font:600 11px 'Syne',sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.breadcrumb a{color:var(--hi);text-decoration:none}
+h1{font:400 clamp(64px,10vw,140px)/.9 'Bebas Neue',sans-serif;letter-spacing:2px}
+h1 span{background:linear-gradient(135deg,var(--accent),var(--hi));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.page-header p{color:var(--muted);font-size:17px;font-weight:300;margin-top:16px;letter-spacing:1px}
+.chips{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;justify-content:center}
+.chip{font:700 11px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--border);padding:9px 18px;border-radius:100px;color:var(--muted)}
+.chip.hot{border-color:rgba(var(--acc-rgb),.45);color:var(--hi);background:rgba(var(--acc-rgb),.14)}
+.ticker-wrap{background:var(--accent);padding:12px 0;overflow:hidden;white-space:nowrap}
+.ticker{display:inline-flex;animation:tick 24s linear infinite}
+.ticker span{font:400 20px 'Bebas Neue',sans-serif;letter-spacing:4px;padding:0 34px;color:var(--hi)}
+.ticker span::after{content:'✦';margin-left:34px;opacity:.6}
+@keyframes tick{to{transform:translateX(-50%)}}
+.shop{max-width:1200px;margin:0 auto;padding:64px 40px 80px}
+.label{font:700 11px 'Syne',sans-serif;letter-spacing:4px;text-transform:uppercase;color:var(--hi);display:block;margin-bottom:12px}
+.title{font:400 clamp(40px,5vw,64px) 'Bebas Neue',sans-serif;letter-spacing:2px;margin-bottom:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.card{background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,border-color .3s,box-shadow .4s}
+.card:hover{transform:translateY(-5px);border-color:rgba(var(--hi-rgb),.35);box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.media{position:relative;overflow:hidden;background:#0a0a14;aspect-ratio:4/5}
+.track{display:flex;height:100%;transition:transform .6s cubic-bezier(.65,0,.25,1);cursor:pointer}
+.media.back .track{transform:translateX(-100%)}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;padding:12px 12px 48px;display:block}
+.badge{position:absolute;top:14px;left:14px;z-index:3;font:700 10px 'Syne',sans-serif;letter-spacing:1.6px;text-transform:uppercase;background:rgba(8,8,16,.72);color:var(--hi);border:1px solid rgba(var(--hi-rgb),.4);padding:5px 12px;border-radius:100px}
+.toggle{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:100px;background:rgba(8,8,16,.78);border:1px solid rgba(255,255,255,.14)}
+.glider{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:100px;background:var(--accent);transition:transform .4s cubic-bezier(.65,0,.25,1)}
+.media.back .glider{transform:translateX(100%)}
+.vt{position:relative;z-index:1;background:none;border:none;cursor:pointer;padding:6px 16px;color:rgba(255,255,255,.75);font:700 10px 'Syne',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+.vt.on{color:#fff}
+.body{padding:18px 20px 22px;display:flex;flex-direction:column;flex:1}
+.body h3{font:400 30px 'Bebas Neue',sans-serif;letter-spacing:1px;line-height:1.05}
+.blurb{color:var(--muted);font-size:13px;line-height:1.55;margin-top:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px}
+.pr{font:400 34px 'Bebas Neue',sans-serif;color:var(--hi);letter-spacing:1px;line-height:1}
+.buy{padding:12px 22px;background:var(--accent);color:#fff;border:none;font:800 12px 'Syne',sans-serif;letter-spacing:1.6px;text-transform:uppercase;border-radius:100px;cursor:pointer;transition:background .3s,transform .2s;box-shadow:0 10px 26px rgba(var(--acc-rgb),.3)}
+.buy:hover{background:#c4140a;transform:translateY(-2px)}
+.note{max-width:720px;margin:0 auto 60px;padding:24px 28px;border:1px solid rgba(169,14,2,.35);background:rgba(169,14,2,.08);border-radius:18px;font-size:14px;line-height:1.7}
+.note b{color:var(--hi)}
+.order{text-align:center;padding:0 20px 70px}
+.order-banner{max-width:900px;margin:0 auto;background:linear-gradient(135deg,rgba(var(--acc-rgb),.32),rgba(var(--hi-rgb),.05));border:1px solid rgba(var(--hi-rgb),.2);border-radius:28px;padding:46px 34px}
+.order-banner h3{font:400 clamp(32px,4.5vw,48px) 'Bebas Neue',sans-serif;margin-bottom:10px}
+.order-banner p{color:var(--muted);margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:16px 40px;text-decoration:none;font:700 13px 'Syne',sans-serif;letter-spacing:3px;text-transform:uppercase;border-radius:100px;margin:6px}
+.btn.fill{background:var(--hi);color:#2e2400}
+.btn.ghost{color:#fff;border:1px solid rgba(255,255,255,.15)}
+footer{background:#04040a;border-top:1px solid var(--border);padding:34px 20px;text-align:center;color:var(--muted);font-size:13px}
+footer a{color:var(--hi);text-decoration:none}
+@media (max-width:900px){nav{padding:12px 20px}.nav-links{display:none}.shop{padding:44px 20px 60px}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.btn{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.ticker{animation:none}.track,.glider{transition:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><img src="LOGO.png" alt="AARAMBH"></a>
+  <ul class="nav-links">
+    <li><a href="polo.html">Polos</a></li>
+    <li><a href="oversized.html">Oversized</a></li>
+    <li><a href="regular.html">Regular Fit</a></li>
+    <li><a href="raglan.html" class="active">Raglan</a></li>
+    <li><a href="hoodie.html">Hoodies</a></li>
+    <li><a href="shirt.html">Shirts</a></li>
+    <li><a href="croptop.html">Ladies</a></li>
+  </ul>
+</nav>
+
+<header class="page-header">
+  <div class="breadcrumb"><a href="index.html">Home</a> / Collections</div>
+  <h1>RAG<span>LAN</span></h1>
+  <p>Contrast sleeves. Bold prints. Just dropped.</p>
+  <div class="chips"><span class="chip hot">New Drop</span><span class="chip">3 Designs</span><span class="chip">Front + Back Print</span><span class="chip">From ₹649</span></div>
+</header>
+
+<div class="ticker-wrap" aria-hidden="true"><div class="ticker"><span>Raglan Collection</span><span>Just Dropped</span><span>AARAMBH</span><span>Gods Plan</span><span>Chaos</span><span>Adrenaline</span><span>Raglan Collection</span><span>Just Dropped</span><span>AARAMBH</span><span>Gods Plan</span><span>Chaos</span><span>Adrenaline</span></div></div>
+
+<section class="shop" id="designs">
+  <span class="label">Fresh from AARAMBH</span>
+  <h2 class="title">PICK YOUR RAGLAN</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="note"><b>Care instructions:</b> Printed tees are DTF printed. Turn the tee inside out before washing, avoid direct ironing on the print, and air dry for best results.</div>
+
+<div class="order">
+  <div class="order-banner">
+    <h3>WEAR THE RAGLAN VIBE</h3>
+    <p>Order directly or ask us anything on WhatsApp.</p>
+    <a href="order.html" class="btn fill">🛒 Place Order</a>
+    <a href="https://wa.me/919405074832?text=Hi%20AARAMBH%2C%20I%20want%20to%20order%20a%20Raglan%20tee" class="btn ghost">💬 WhatsApp Us</a>
+  </div>
+</div>
+
+<footer>© 2025 AARAMBH — <a href="mailto:arambhofficial2025@gmail.com">arambhofficial2025@gmail.com</a> — <a href="tel:9405074832">9405074832</a></footer>
+
+<script>
+/* File names must match exactly what is uploaded (spaces included). */
+const RAGLANS = [
+  { name: 'Gods Plan Raglan', badge: 'New Arrival', price: 699, front: 'Gods Plan Raglan-front.jpeg', back: 'Gods Plan Raglan-back.jpeg', blurb: 'Printed raglan tee with a bold statement design. Front &amp; back designs included.' },
+  { name: 'Chaos Raglan', badge: 'New Arrival', price: 699, front: 'Chaos Raglan front.jpeg', back: 'Chaos Raglan back.jpeg', blurb: 'Printed raglan tee built on pure street energy. Front &amp; back designs included.' },
+  { name: 'Adrenaline Raglan', badge: 'New Arrival', price: 649, front: 'Adernaline Raglan -front.jpeg', back: 'Adernaline Raglan -back.jpeg', blurb: 'Printed raglan tee for the fast and fearless. Front &amp; back designs included.' }
+];
+const TYPE = 'Printed Raglan Tee';
+const src = f => encodeURI(f);
+const FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="100%" height="100%" fill="#101018"/><text x="50%" y="50%" fill="#9A96A8" font-family="sans-serif" font-size="32" text-anchor="middle">Image coming soon</text></svg>');
+
+document.getElementById('grid').innerHTML = RAGLANS.map((p, n) => `
+  <article class="card">
+    <div class="media" data-n="${n}">
+      <div class="track" role="link" tabindex="0" aria-label="View ${p.name} details">
+        <img src="${src(p.front)}" alt="${p.name} front" loading="lazy">
+        <img src="${src(p.back)}" alt="${p.name} back" loading="lazy">
+      </div>
+      <span class="badge">${p.badge}</span>
+      <div class="toggle" role="group" aria-label="Choose view"><span class="glider" aria-hidden="true"></span><button type="button" class="vt on" data-view="front" aria-pressed="true">Front</button><button type="button" class="vt" data-view="back" aria-pressed="false">Back</button></div>
+    </div>
+    <div class="body">
+      <h3>${p.name}</h3>
+      <p class="blurb">${p.blurb}</p>
+      <div class="row"><div class="pr">₹${p.price}</div><button class="buy" type="button" data-n="${n}">Buy now</button></div>
+    </div>
+  </article>`).join('');
+
+document.addEventListener('error', e => {
+  if (e.target instanceof HTMLImageElement && e.target.src !== FALLBACK) e.target.src = FALLBACK;
+}, true);
+
+function setView(media, view) {
+  media.classList.toggle('back', view === 'back');
+  media.querySelectorAll('.vt').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function buyNow(n) {
+  const p = RAGLANS[n];
+  const q = new URLSearchParams({ product: p.name, type: TYPE, color: 'Default', price: String(p.price), image: p.front, image2: p.back });
+  window.location.href = 'product.html?' + q.toString();
+}
+document.querySelectorAll('.media').forEach(m => {
+  m.querySelectorAll('.vt').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setView(m, b.dataset.view); }));
+  if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    m.addEventListener('mouseenter', () => setView(m, 'back'));
+    m.addEventListener('mouseleave', () => setView(m, 'front'));
+  }
+  const t = m.querySelector('.track');
+  t.addEventListener('click', () => buyNow(Number(m.dataset.n)));
+  t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buyNow(Number(m.dataset.n)); } });
+});
+document.querySelectorAll('.buy').forEach(b => b.addEventListener('click', () => buyNow(Number(b.dataset.n))));
+</script>
+<script src="chatbot.js" defer></script>
+</body>
+</html>

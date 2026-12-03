@@ -989,5 +989,75 @@ document.addEventListener('visibilitychange', () => document.hidden ? clearInter
 startReviewAutoplay();
 </script>
   <script src="chatbot.js" defer></script>
+<!-- AARAMBH UPGRADE BLOCK START -->
+<style>
+.hero-strip{display:none!important}
+.hero{padding-bottom:70px}
+.how-section{padding:90px 40px;max-width:1240px;margin:auto}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.how-card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:34px 28px}
+.how-num{font:400 56px/1 'Bebas Neue',sans-serif;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.how-card h3{font:700 18px 'Syne',sans-serif;margin:14px 0 10px}
+.how-card p{color:var(--muted);font-size:14px;line-height:1.7}
+.coming-soon-card{cursor:default}
+.coming-soon-card:hover{transform:none}
+@media (max-width:700px){.how-grid{grid-template-columns:1fr}.how-section{padding:60px 20px}}
+</style>
+<script>
+(function () {
+  try {
+    /* 1. Main button now leads to the shop instead of a phone call */
+    var cta = document.querySelector('.nav-cta');
+    if (cta) { cta.href = '#collections'; cta.textContent = '🛍 Shop Now'; }
+    var mobileCta = document.querySelector('.mobile-menu a[href^="tel:"]');
+    if (mobileCta) { mobileCta.href = '#collections'; mobileCta.textContent = '🛍 Shop Now'; }
+
+    /* 2. Plain Regular Fit card: no more "Shop Now" on a coming-soon item */
+    var plain = document.querySelector('a[href="regular.html#plain"]');
+    if (plain) {
+      plain.removeAttribute('href');
+      plain.classList.add('coming-soon-card');
+      plain.setAttribute('aria-disabled', 'true');
+      var tag = plain.querySelector('.card-tag'); if (tag) tag.textContent = 'Coming Soon';
+      var btn = plain.querySelector('.card-cta'); if (btn) btn.textContent = 'Coming Soon';
+    }
+
+    /* 3. Remove the duplicate Gmail-compose link (the mailto link below it stays) */
+    var gmail = document.querySelector('a[href^="https://mail.google.com"]');
+    if (gmail && gmail.parentElement) gmail.parentElement.style.display = 'none';
+
+    /* 4. "How ordering works" section */
+    var why = document.querySelector('.why-section');
+    if (why) {
+      var sec = document.createElement('section');
+      sec.className = 'how-section';
+      sec.innerHTML =
+        '<div class="section-header"><span class="section-label">Simple &amp; Easy</span>' +
+        '<h2 class="section-title">HOW TO ORDER</h2></div>' +
+        '<div class="how-grid">' +
+        '<div class="how-card"><div class="how-num">01</div><h3>Pick Your Fit</h3><p>Choose Oversized, Regular Fit, Polo, Hoodie, Shirt or Ladies, then plain or printed.</p></div>' +
+        '<div class="how-card"><div class="how-num">02</div><h3>Order or Ask Us</h3><p>Place your order on the site, or message AARAMBH on WhatsApp for size and colour help.</p></div>' +
+        '<div class="how-card"><div class="how-num">03</div><h3>Pay Your Way</h3><p>Cash on delivery and UPI available. First order? Use code FIRSTDROP10 for 10% off.</p></div>' +
+        '</div>';
+      why.parentNode.insertBefore(sec, why);
+    }
+
+    /* 5. Search-engine info (structured data) */
+    var ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.text = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'AARAMBH',
+      url: 'https://maheshgoudar845-sys.github.io/AARAMBH./',
+      logo: 'https://maheshgoudar845-sys.github.io/AARAMBH./LOGO.png',
+      email: 'arambhofficial2025@gmail.com',
+      description: 'Premium Indian streetwear. Polos, oversized and regular fit tees, hoodies, shirts and ladies crop tops.'
+    });
+    document.head.appendChild(ld);
+  } catch (e) { console.error('AARAMBH upgrade block:', e); }
+})();
+</script>
+<!-- AARAMBH UPGRADE BLOCK END -->
 </body>
 </html>

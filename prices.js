@@ -42,6 +42,14 @@
         'Pink': 689
       }
     },
+    raglan: {
+      base: 699,
+      colors: {
+        'Adernaline Raglan ': 649,
+        'Chaos Raglan': 699,
+        'Gods Plan': 699
+      }
+    },
     hoodie: {
       base: 599,
       /* Printed hoodies are priced by design (the same price for every colour of that design).

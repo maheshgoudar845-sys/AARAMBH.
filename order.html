@@ -304,7 +304,8 @@
     const SHOP_PHONE = '9405074832';
     const LOGO_URL = 'https://maheshgoudar845-sys.github.io/AARAMBH/logo.webp';
 
-    // EmailJS (bill emails). The template body must be exactly: {{{bill_html}}}
+    // EmailJS (customer bill emails only). The template body must be exactly: {{{bill_html}}}
+    // The owner is NOT emailed. New orders show up as a bell alert on admin.html.
     const EMAILJS_PUBLIC_KEY = 'ZXVO8aPvZTkk1NLI6';
     const EMAILJS_SERVICE_ID = 'service_gnkbabo';
     const EMAILJS_TEMPLATE_ID = 'template_j3gxuwf';
@@ -732,7 +733,7 @@
       return hd;
     }
 
-    // ---------- EmailJS bill emails (backup only when EMAILJS_ALWAYS is false) ----------
+    // ---------- EmailJS bill email (backup only when EMAILJS_ALWAYS is false) ----------
     // Builds the full AARAMBH bill as email-safe HTML (tables + inline styles only).
     function buildBillHtml(o) {
       const d = o.d;
@@ -840,7 +841,7 @@
       }
     }
 
-    // Customer bill + owner alert, same bill HTML in both
+    // Customer bill ONLY (one EmailJS email per order). The owner is alerted by the bell on admin.html.
     async function sendOrderEmails(o) {
       const billHtml = buildBillHtml(o);
       const total = o.d.total;
@@ -848,11 +849,6 @@
         sendAarambhEmail({
           toEmail: o.d.email,
           subject: 'AARAMBH order confirmed (' + o.paymentMode + ') - ₹' + total,
-          billHtml: billHtml
-        }),
-        sendAarambhEmail({
-          toEmail: OWNER_EMAIL,
-          subject: '[New order] ' + o.d.name + ' - ₹' + total + ' (' + o.paymentMode + ')',
           billHtml: billHtml
         })
       ]);
@@ -953,7 +949,7 @@
       const msg = 'Hi AARAMBH, I placed order ' + ref + ' (Cash on Delivery).\n' + itemsText + '\nTotal: ₹' + d.total + '\nName: ' + d.name + '\nPhone: ' + d.phone;
       $('successWhatsapp').href = 'https://wa.me/91' + SHOP_PHONE + '?text=' + encodeURIComponent(msg);
 
-      // AARAMBH bill emails via EmailJS (runs in the background, never blocks the success screen)
+      // AARAMBH bill email via EmailJS, customer only (runs in the background, never blocks the success screen)
       if (EMAILJS_ALWAYS || out.emailed !== true) {
         sendOrderEmails({ ref, d, items: orderItems.map((i) => Object.assign({}, i)), paymentMode: 'Cash on Delivery' });
       } else if (out.emailed === false) {

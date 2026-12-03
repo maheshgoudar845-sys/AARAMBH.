@@ -12,7 +12,7 @@
     *{box-sizing:border-box;margin:0;padding:0;}
     body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 80px;}
     .wrap{max-width:900px;margin:0 auto;}
-    h1{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:1px;margin-bottom:20px;}
+    h1{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:1px;}
     h2{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin:0 0 14px;}
     .box{background:#12121c;border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px;}
     label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;}
@@ -30,6 +30,24 @@
     .ex b{color:var(--accent2);}
     .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
     .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+
+    /* Top bar with the new order bell */
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;}
+    .topright{display:flex;align-items:center;gap:10px;}
+    .bell-btn{position:relative;width:50px;height:50px;border-radius:50%;padding:0;font-size:22px;background:#12121c;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;}
+    .bell-btn.has{border-color:#ff3b30;}
+    .bell-btn.ring .bell-icon{animation:ring .8s ease 4;transform-origin:50% 10%;}
+    @keyframes ring{0%,100%{transform:rotate(0);}20%{transform:rotate(-18deg);}40%{transform:rotate(16deg);}60%{transform:rotate(-12deg);}80%{transform:rotate(8deg);}}
+    .badge{position:absolute;top:-5px;right:-5px;background:#ff3b30;color:#fff;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;min-width:21px;height:21px;border-radius:100px;display:none;align-items:center;justify-content:center;padding:0 6px;}
+    .badge.show{display:flex;}
+    .watch{font-size:12px;color:var(--muted);margin-bottom:18px;}
+    .watch b{color:#9be6b4;}
+    .newo{border:1px solid rgba(255,59,48,.45);background:rgba(255,59,48,.06);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;}
+    .newo .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .newo .r{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--accent2);}
+    .newo .d{font-size:13px;color:var(--muted);line-height:1.6;margin-top:4px;}
+    .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-120px);background:#1b1b28;border:1px solid #ff3b30;color:#fff;padding:14px 20px;border-radius:14px;z-index:50;font-size:14px;max-width:92vw;transition:transform .35s ease;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+    .toast.show{transform:translateX(-50%) translateY(0);}
 
     /* Orders list */
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
@@ -54,8 +72,28 @@
   </style>
 </head>
 <body>
+  <div class="toast" id="toast" role="alert"></div>
+
   <div class="wrap">
-    <h1>AARAMBH Admin</h1>
+    <div class="topbar">
+      <h1>AARAMBH Admin</h1>
+      <div class="topright">
+        <button id="alertBtn" class="small ghost" type="button">🔔 Turn on alerts</button>
+        <button id="bellBtn" class="bell-btn" type="button" aria-label="New orders">
+          <span class="bell-icon">🔔</span>
+          <span class="badge" id="badge">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="watch" id="watchStatus">Enter your admin key to start watching for new orders.</div>
+
+    <div class="box" id="notifPanel" style="display:none;">
+      <div class="row" style="margin-bottom:12px;">
+        <h2 style="margin:0;">New orders</h2>
+        <button id="markSeen" class="small ghost" type="button">Mark all as seen</button>
+      </div>
+      <div id="notifList"></div>
+    </div>
 
     <div class="box">
       <h2>Admin key</h2>
@@ -137,6 +175,185 @@
       return out;
     }
 
+    /* ---------- New order bell ---------- */
+    const ACK_KEY = 'aarambhAckedOrders';
+    const POLL_MS = 20000;
+    let acked = null;                 // refs you have already seen (null = first time on this device)
+    try { acked = JSON.parse(localStorage.getItem(ACK_KEY)); } catch (e) { acked = null; }
+    if (!Array.isArray(acked)) acked = null;
+    let announced = new Set();        // refs already announced with sound in this session
+    let unseen = [];                  // new orders waiting for you
+    let soundOn = false;
+    let audioCtx = null;
+    let pollTimer = null;
+    let pollBusy = false;
+    let toastTimer = null;
+
+    function saveAcked() {
+      try { localStorage.setItem(ACK_KEY, JSON.stringify((acked || []).slice(-400))); } catch (e) {}
+    }
+
+    function initAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+    // Phones only allow sound after you touch the page once
+    document.addEventListener('click', () => { if (soundOn) initAudio(); });
+
+    function beep() {
+      if (!soundOn || !audioCtx) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const tone = (freq, start) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          const t0 = audioCtx.currentTime + start;
+          o.type = 'sine';
+          o.frequency.value = freq;
+          o.connect(g); g.connect(audioCtx.destination);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+          o.start(t0); o.stop(t0 + 0.5);
+        };
+        tone(880, 0); tone(1175, 0.3); tone(880, 0.7); tone(1175, 1.0);
+      } catch (e) {}
+    }
+
+    function showToast(text) {
+      const t = $('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 6000);
+    }
+
+    function setWatch(html) { $('watchStatus').innerHTML = html; }
+
+    function renderBell(ring) {
+      const n = unseen.length;
+      $('badge').textContent = n > 99 ? '99+' : n;
+      $('badge').classList.toggle('show', n > 0);
+      $('bellBtn').classList.toggle('has', n > 0);
+      document.title = n > 0 ? '(' + n + ') New order — AARAMBH Admin' : 'Admin — AARAMBH';
+      if (ring) {
+        $('bellBtn').classList.remove('ring');
+        void $('bellBtn').offsetWidth;
+        $('bellBtn').classList.add('ring');
+      }
+      if (!n) {
+        $('notifList').innerHTML = '<p class="msg">No new orders.</p>';
+        return;
+      }
+      $('notifList').innerHTML = unseen.map((o) => {
+        const items = (o.items || []).map((i) => esc(i.name) + (i.size ? ' (' + esc(i.size) + ')' : '') + ' × ' + esc(i.qty)).join(', ');
+        return '<div class="newo" data-ref="' + esc(o.ref) + '">' +
+          '<div class="t"><span class="r">' + esc(o.ref) + '</span><span><b>₹' + esc(o.total) + '</b> · <span class="pill ' + (o.payment === 'paid' ? 'paid' : '') + '">' + (o.payment === 'paid' ? 'Paid online' : 'Cash on delivery') + '</span></span></div>' +
+          '<div class="d"><b>' + esc(o.name) + '</b> · ' + esc(o.phone) + '<br>' + items + '<br>' + esc(fmtDate(o.createdAt)) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function announce(fresh) {
+      const first = fresh[0];
+      const text = fresh.length === 1
+        ? 'New order ' + first.ref + ' · ₹' + first.total + ' · ' + (first.name || '')
+        : fresh.length + ' new orders just came in';
+      showToast('🔔 ' + text);
+      beep();
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('New AARAMBH order', { body: text });
+        }
+      } catch (e) {}
+    }
+
+    async function pollOrders() {
+      if (pollBusy) return;
+      if (!$('key').value.trim()) return;
+      pollBusy = true;
+      try {
+        const out = await adminApi('/api/admin/orders/latest', 'GET');
+        const list = out.orders || [];
+
+        // First time on this device: treat existing orders as already seen, so the bell does not ring for old orders
+        if (acked === null) {
+          acked = list.map((o) => o.ref);
+          saveAcked();
+        }
+
+        unseen = list.filter((o) => !acked.includes(o.ref));
+        const fresh = unseen.filter((o) => !announced.has(o.ref));
+        fresh.forEach((o) => announced.add(o.ref));
+
+        renderBell(fresh.length > 0);
+        if (fresh.length) {
+          announce(fresh);
+          if (ALL.length) loadOrders(true);
+        }
+        setWatch('<b>● Watching for new orders</b> · checks every 20 seconds · keep this page open');
+      } catch (e) {
+        setWatch('Waiting for the server… (it can take up to a minute to wake up). ' + esc(e.message));
+      }
+      pollBusy = false;
+    }
+
+    function startWatching() {
+      clearInterval(pollTimer);
+      if (!$('key').value.trim()) {
+        setWatch('Enter your admin key to start watching for new orders.');
+        return;
+      }
+      setWatch('Connecting…');
+      pollOrders();
+      pollTimer = setInterval(pollOrders, POLL_MS);
+    }
+
+    $('alertBtn').addEventListener('click', async () => {
+      soundOn = true;
+      initAudio();
+      beep();
+      try {
+        if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
+      } catch (e) {}
+      $('alertBtn').textContent = '🔔 Alerts on';
+      showToast('Alerts are on. You will hear a sound when an order comes in.');
+    });
+
+    $('bellBtn').addEventListener('click', () => {
+      const p = $('notifPanel');
+      p.style.display = p.style.display === 'none' ? '' : 'none';
+      if (p.style.display === '') renderBell(false);
+    });
+
+    $('markSeen').addEventListener('click', () => {
+      unseen.forEach((o) => { if (!acked.includes(o.ref)) acked.push(o.ref); });
+      saveAcked();
+      unseen = [];
+      renderBell(false);
+      $('notifPanel').style.display = 'none';
+    });
+
+    $('notifList').addEventListener('click', (e) => {
+      const card = e.target.closest('.newo');
+      if (!card) return;
+      const ref = card.dataset.ref;
+      if (!acked.includes(ref)) acked.push(ref);
+      saveAcked();
+      unseen = unseen.filter((o) => o.ref !== ref);
+      renderBell(false);
+      $('search').value = ref;
+      $('statusFilter').value = '';
+      loadOrders().then(() => $('orderList').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    });
+
+    $('key').addEventListener('change', () => { startWatching(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pollOrders(); });
+
     /* ---------- All orders ---------- */
     function pieces(o) { return o.items.reduce((s, i) => s + (i.qty || 0), 0); }
 
@@ -181,15 +398,15 @@
       }).join('');
     }
 
-    async function loadOrders() {
-      $('orderList').innerHTML = '<p class="msg">Loading… (the server can take up to a minute to wake up)</p>';
+    async function loadOrders(quiet) {
+      if (quiet !== true) $('orderList').innerHTML = '<p class="msg">Loading… (the server can take up to a minute to wake up)</p>';
       try {
         const out = await adminApi('/api/admin/orders', 'GET');
         ALL = out.orders || [];
         renderOrders();
-      } catch (e) { $('orderList').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; }
+      } catch (e) { if (quiet !== true) $('orderList').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; }
     }
-    $('loadOrders').addEventListener('click', loadOrders);
+    $('loadOrders').addEventListener('click', () => loadOrders());
     $('search').addEventListener('input', renderOrders);
     $('statusFilter').addEventListener('change', renderOrders);
 
@@ -270,6 +487,10 @@
         loadExchanges();
       } catch (err) { alert(err.message); b.disabled = false; }
     });
+
+    // Start watching as soon as the page opens, if the admin key is already saved in this tab
+    renderBell(false);
+    startWatching();
   </script>
 </body>
 </html>

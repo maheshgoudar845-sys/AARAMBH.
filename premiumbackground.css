@@ -1,0 +1,147 @@
+/* AARAMBH premium background theme
+   Add this AFTER your main <style> block (right before </head>):
+   <link rel="stylesheet" href="premium-background.css">
+   Delete the link to go back to the old look. */
+
+:root{
+  --bg:#13060a;            /* deep wine ink instead of flat black */
+  --surface:#1d0a10;       /* oxblood cards */
+  --surface2:#260d15;
+  --brass:#c9a45c;         /* warm brass for hairlines */
+  --border:rgba(255,236,200,.09);
+  --muted:#b3a3a6;
+}
+
+/* ---------- Page background: layered glow, not flat colour ---------- */
+html{background:#13060a}
+body{
+  background:
+    radial-gradient(1100px 700px at 12% -5%, rgba(169,14,2,.32), transparent 60%),
+    radial-gradient(900px 700px at 100% 18%, rgba(88,28,70,.34), transparent 62%),
+    radial-gradient(1000px 800px at 0% 62%, rgba(120,18,24,.26), transparent 62%),
+    radial-gradient(900px 700px at 100% 100%, rgba(201,164,92,.10), transparent 60%),
+    linear-gradient(180deg,#1a0910 0%,#13060a 45%,#170811 100%);
+  background-attachment:fixed;
+  background-color:#13060a;
+}
+@media (hover:none),(pointer:coarse){
+  body{background-attachment:scroll}
+}
+
+/* ---------- Navigation, menu, announcement ---------- */
+nav{
+  background:linear-gradient(180deg,rgba(26,9,16,.88),rgba(19,6,10,.78));
+  border-bottom:1px solid rgba(201,164,92,.22);
+}
+.mobile-menu{background:linear-gradient(180deg,#220b13,#13060a);border-left:1px solid rgba(201,164,92,.25)}
+.announce{background:linear-gradient(90deg,#7d0a01,#A90E02 50%,#7d0a01);border-bottom:1px solid rgba(255,250,205,.18)}
+
+/* ---------- Hero ---------- */
+.hero-video-overlay{
+  background:
+    radial-gradient(900px 500px at 50% 0%, rgba(169,14,2,.30), transparent 70%),
+    linear-gradient(180deg,rgba(19,6,10,.50) 0%,rgba(19,6,10,.80) 60%,var(--bg) 100%);
+}
+
+/* ---------- Sections get their own tone so the page has rhythm ---------- */
+.trust-item{
+  background:linear-gradient(145deg,rgba(255,236,200,.06),rgba(255,236,200,.015));
+  border:1px solid rgba(201,164,92,.18);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+
+.drop-promo-section{position:relative}
+.collections-section{position:relative}
+.drop-section{position:relative}
+
+/* A soft spotlight band behind alternating sections */
+.drop-promo-section::before,
+.drop-section::before{
+  content:'';position:absolute;left:50%;top:0;bottom:0;width:100vw;transform:translateX(-50%);
+  background:linear-gradient(180deg,transparent,rgba(169,14,2,.10) 40%,rgba(88,28,70,.12) 70%,transparent);
+  pointer-events:none;z-index:-1;
+}
+
+.why-section{
+  background:
+    radial-gradient(800px 400px at 80% 0%, rgba(201,164,92,.10), transparent 70%),
+    linear-gradient(180deg,#220b13,#1a0910);
+  border-top:1px solid rgba(201,164,92,.22);
+  border-bottom:1px solid rgba(201,164,92,.22);
+}
+.why-item{border-right-color:rgba(201,164,92,.14)}
+.why-item:hover{background:rgba(169,14,2,.10)}
+
+.reviews-section{
+  background:
+    radial-gradient(900px 500px at 15% 0%, rgba(169,14,2,.22), transparent 65%),
+    radial-gradient(900px 500px at 90% 100%, rgba(88,28,70,.28), transparent 65%),
+    linear-gradient(180deg,#13060a,#1c0a14 55%,#13060a);
+  border-top:1px solid rgba(201,164,92,.2);
+}
+.review-card{
+  background:linear-gradient(145deg,rgba(255,236,200,.07),rgba(255,236,200,.02));
+  border-color:rgba(201,164,92,.16);
+}
+
+.feedback-cta-section{
+  background:
+    radial-gradient(700px 400px at 50% 50%, rgba(169,14,2,.28), transparent 70%),
+    linear-gradient(180deg,#1c0a14,#220b13);
+  border-top:1px solid rgba(201,164,92,.22);
+  border-bottom:1px solid rgba(201,164,92,.22);
+}
+
+/* ---------- Cards ---------- */
+.product-card,.how-card,.policy-card,.faq-wrap details{
+  background:linear-gradient(150deg,#240d15,#1a0910);
+  border:1px solid rgba(201,164,92,.16);
+}
+.product-card:hover,.collection-card:hover,.drop-promo-card:hover{
+  border-color:rgba(201,164,92,.45);
+}
+.collection-card,.drop-promo-card{
+  background:#1d0a10;
+  border:1px solid rgba(201,164,92,.16);
+}
+.pick-shell{
+  background:
+    radial-gradient(700px 400px at 100% 0%, rgba(169,14,2,.25), transparent 65%),
+    linear-gradient(145deg,#260d15,#1a0910);
+  border-color:rgba(201,164,92,.22);
+}
+.conversion-banner{
+  background:
+    radial-gradient(600px 300px at 0% 0%, rgba(201,164,92,.14), transparent 70%),
+    linear-gradient(135deg,rgba(169,14,2,.30),rgba(88,28,70,.20));
+  border-color:rgba(201,164,92,.28);
+}
+.promo-banner{
+  background:radial-gradient(ellipse 60% 80% at 75% 50%,rgba(169,14,2,.38),transparent 70%),#1a0910;
+  border-color:rgba(201,164,92,.28);
+}
+.promo-banner::before{
+  background:linear-gradient(90deg,rgba(19,6,10,.92) 0%,rgba(19,6,10,.55) 55%,rgba(19,6,10,.25) 100%);
+}
+.product-image-wrap,.hero-strip .strip-item,.drop-promo-media{background:#1a0910}
+
+/* ---------- Section headings: brass underline for a premium finish ---------- */
+.section-header .section-title::after,
+.fit-title::after{
+  content:'';display:block;width:64px;height:2px;margin:16px auto 0;
+  background:linear-gradient(90deg,transparent,var(--brass),transparent);
+}
+.fit-title::after{margin-left:0;background:linear-gradient(90deg,var(--brass),transparent)}
+.reviews-copy .section-title::after{margin-left:0;background:linear-gradient(90deg,var(--brass),transparent)}
+
+/* ---------- Footer ---------- */
+footer{
+  background:
+    radial-gradient(900px 400px at 50% 0%, rgba(169,14,2,.18), transparent 70%),
+    linear-gradient(180deg,#1a0910,#0e0407);
+  border-top:1px solid rgba(201,164,92,.25);
+}
+.footer-top{border-bottom-color:rgba(201,164,92,.16)}
+.social-link{border-color:rgba(201,164,92,.25)}
+
+.to-top{background:rgba(29,10,16,.9);border-color:rgba(201,164,92,.35)}

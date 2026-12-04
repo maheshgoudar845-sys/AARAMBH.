@@ -8,74 +8,236 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="prices.js"></script>
+<script src="site-config.js"></script>
 <style>
-:root{--bg:#080810;--surface:#0f0f1a;--surface2:#15100c;--accent:#A90E02;--hi:#FFFACD;--hi-rgb:255,250,205;--acc-rgb:169,14,2;--text:#f0f0f0;--muted:#888;--border:rgba(255,255,255,.06)}
+:root{--bg:#080810;--surface:#0f0f1a;--surface2:#15100c;--accent:#A90E02;--hi:#FFFACD;--hi-rgb:255,250,205;--acc-rgb:169,14,2;--btn:#A90E02;--btn-hover:#c4140a;--btn-fg:#ffffff;--tick-fg:#FFFACD;--text:#f0f0f0;--muted:#888;--border:rgba(255,255,255,.06)}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none}
+.cursor{position:fixed;width:12px;height:12px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:difference}
+.cursor-ring{position:fixed;width:40px;height:40px;border:1px solid rgba(var(--acc-rgb),.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s}
+@media (hover:none),(pointer:coarse){body{cursor:auto}.cursor,.cursor-ring{display:none}}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9997;opacity:.5}
 a:focus-visible,button:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 40px;background:rgba(8,8,16,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;background:rgba(8,8,16,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:padding .3s}
+nav.scrolled{padding:12px 40px}
 .nav-logo img{height:44px;display:block}
-.nav-links{display:flex;gap:clamp(14px,2vw,30px);list-style:none;flex-wrap:wrap}
-.nav-links a{font:600 12px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s}
+.nav-links{display:flex;gap:clamp(16px,2vw,32px);list-style:none}
+.nav-links a{font:600 13px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;position:relative;transition:color .3s}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--accent);transition:width .3s}
 .nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
 .nav-links a.active{color:var(--accent)}
-.page-header{padding:90px 24px 56px;text-align:center;position:relative;overflow:hidden}
-.page-header::before{content:'';position:absolute;width:700px;height:700px;top:-200px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(var(--hi-rgb),.1),transparent 70%);pointer-events:none}
-.breadcrumb{font:600 11px 'Syne',sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.nav-cta{font:700 12px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#fff;background:var(--accent);padding:10px 24px;border-radius:100px;text-decoration:none;transition:transform .2s;box-shadow:0 4px 20px rgba(var(--acc-rgb),.3)}
+.nav-cta:hover{transform:scale(1.04)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;z-index:200}
+.hamburger span{width:24px;height:2px;background:var(--text);border-radius:2px;transition:transform .3s,opacity .3s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{position:fixed;top:0;right:0;height:100vh;width:min(78vw,320px);background:#0c0c16;border-left:1px solid var(--border);z-index:150;padding:100px 32px 40px;transform:translateX(100%);transition:transform .4s ease;display:flex;flex-direction:column;gap:26px}
+.mobile-menu.open{transform:translateX(0)}
+.mobile-menu a{font:700 16px 'Syne',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--text);text-decoration:none}
+.mobile-menu a.active{color:var(--accent)}
+.menu-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:140;opacity:0;pointer-events:none;transition:opacity .3s}
+.menu-backdrop.open{opacity:1;pointer-events:auto}
+
+/* HEADER */
+.page-header{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:140px 40px 70px;text-align:center;position:relative;overflow:hidden}
+.pulse-glow{position:absolute;width:700px;height:700px;background:radial-gradient(circle,rgba(var(--hi-rgb),.1) 0%,transparent 70%);top:-100px;left:50%;transform:translateX(-50%);animation:pulse 7s ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes pulse{0%,100%{opacity:.5;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.12)}}
+.page-header>*:not(.pulse-glow){position:relative;z-index:5}
+.breadcrumb{font:600 11px 'Syne',sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:10px}
 .breadcrumb a{color:var(--hi);text-decoration:none}
-h1{font:400 clamp(64px,10vw,140px)/.9 'Bebas Neue',sans-serif;letter-spacing:2px}
-h1 span{background:linear-gradient(135deg,var(--accent),var(--hi));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.page-header p{color:var(--muted);font-size:17px;font-weight:300;margin-top:16px;letter-spacing:1px}
-.chips{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;justify-content:center}
-.chip{font:700 11px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--border);padding:9px 18px;border-radius:100px;color:var(--muted)}
-.chip.hot{border-color:rgba(var(--acc-rgb),.45);color:var(--hi);background:rgba(var(--acc-rgb),.14)}
+.breadcrumb span{opacity:.4}
+.page-header h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(64px,10vw,140px);line-height:.9;letter-spacing:2px;animation:fade-up .8s ease both;text-shadow:0 10px 50px rgba(0,0,0,.6)}
+.page-header h1 span{background:linear-gradient(135deg,var(--accent),var(--hi));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.page-header p{color:var(--muted);font-size:17px;font-weight:300;margin-top:16px;letter-spacing:1px;animation:fade-up .8s .1s ease both}
+.header-meta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;justify-content:center;animation:fade-up .8s .2s ease both}
+.meta-chip{font:700 11px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--border);padding:9px 20px;border-radius:100px;color:var(--muted);background:rgba(255,255,255,.02)}
+.meta-chip.hot{border-color:rgba(var(--acc-rgb),.45);color:var(--hi);background:rgba(var(--acc-rgb),.14)}
+.hero-cta{margin-top:30px;display:inline-flex;align-items:center;justify-content:center;padding:16px 44px;border-radius:100px;background:var(--btn);color:var(--btn-fg);text-decoration:none;font:800 13px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;box-shadow:0 12px 36px rgba(var(--acc-rgb),.4);transition:transform .25s;animation:fade-up .8s .3s ease both}
+.hero-cta:hover{transform:translateY(-3px)}
 .ticker-wrap{background:var(--accent);padding:12px 0;overflow:hidden;white-space:nowrap}
-.ticker{display:inline-flex;animation:tick 24s linear infinite}
-.ticker span{font:400 20px 'Bebas Neue',sans-serif;letter-spacing:4px;padding:0 34px;color:var(--hi)}
-.ticker span::after{content:'✦';margin-left:34px;opacity:.6}
-@keyframes tick{to{transform:translateX(-50%)}}
-.shop{max-width:1200px;margin:0 auto;padding:64px 40px 80px}
-.label{font:700 11px 'Syne',sans-serif;letter-spacing:4px;text-transform:uppercase;color:var(--hi);display:block;margin-bottom:12px}
-.title{font:400 clamp(40px,5vw,64px) 'Bebas Neue',sans-serif;letter-spacing:2px;margin-bottom:36px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
-.card{background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,border-color .3s,box-shadow .4s}
-.card:hover{transform:translateY(-5px);border-color:rgba(var(--hi-rgb),.35);box-shadow:0 30px 60px rgba(0,0,0,.55)}
-.media{position:relative;overflow:hidden;background:#0a0a14;aspect-ratio:4/5}
-.track{display:flex;height:100%;transition:transform .6s cubic-bezier(.65,0,.25,1);cursor:pointer}
-.media.back .track{transform:translateX(-100%)}
-.track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;padding:12px 12px 48px;display:block}
-.badge{position:absolute;top:14px;left:14px;z-index:3;font:700 10px 'Syne',sans-serif;letter-spacing:1.6px;text-transform:uppercase;background:rgba(8,8,16,.72);color:var(--hi);border:1px solid rgba(var(--hi-rgb),.4);padding:5px 12px;border-radius:100px}
-.toggle{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:100px;background:rgba(8,8,16,.78);border:1px solid rgba(255,255,255,.14)}
-.glider{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:100px;background:var(--accent);transition:transform .4s cubic-bezier(.65,0,.25,1)}
-.media.back .glider{transform:translateX(100%)}
-.vt{position:relative;z-index:1;background:none;border:none;cursor:pointer;padding:6px 16px;color:rgba(255,255,255,.75);font:700 10px 'Syne',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
-.vt.on{color:#fff}
-.body{padding:18px 20px 22px;display:flex;flex-direction:column;flex:1}
-.body h3{font:400 30px 'Bebas Neue',sans-serif;letter-spacing:1px;line-height:1.05}
-.blurb{color:var(--muted);font-size:13px;line-height:1.55;margin-top:6px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px}
+.ticker{display:inline-flex;animation:ticker 24s linear infinite}
+.ticker span{font:400 20px 'Bebas Neue',sans-serif;letter-spacing:4px;padding:0 36px;color:var(--tick-fg)}
+.ticker span::after{content:'✦';margin-left:36px;opacity:.6}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.section-label{font:700 11px 'Syne',sans-serif;letter-spacing:4px;text-transform:uppercase;color:var(--hi);display:block;margin-bottom:14px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,5vw,64px);letter-spacing:2px;margin-bottom:50px}
+.trust-strip{max-width:1280px;margin:0 auto;padding:26px 40px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.trust-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.025)}
+.trust-item .ti-icon{font-size:22px;flex-shrink:0}
+.trust-item b{display:block;font:700 12.5px 'Syne',sans-serif;letter-spacing:.4px}
+.trust-item span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.justdropped-badge{font:700 11px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--btn-fg);background:var(--btn);padding:10px 20px;border-radius:100px;display:inline-flex;align-items:center;gap:8px}
+.justdropped-badge::before{content:'\26A1'}
+
+/* SPOTLIGHT */
+.spotlight{max-width:1280px;margin:0 auto;padding:56px 40px 20px;scroll-margin-top:110px}
+.spot-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.spot-nav{display:flex;gap:10px}
+.spot-arrow{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font-size:18px;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.spot-arrow:hover{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+.spot-viewport{overflow:hidden;border-radius:28px;border:1px solid var(--border);background:var(--surface);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.spot-viewport.dragging{cursor:grabbing}
+.spot-viewport:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.spot-track{display:flex;transition:transform .85s cubic-bezier(.65,0,.25,1);will-change:transform}
+.spot-viewport.dragging .spot-track{transition:none}
+.spot-slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:.85fr 1.15fr;min-height:540px;position:relative;isolation:isolate}
+.spot-slide::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 70% at 70% 50%,rgba(var(--tint),.34),transparent 70%)}
+.spot-info{padding:52px 20px 52px 56px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}
+.spot-tag{font:700 11px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--hi);border:1px solid rgba(var(--hi-rgb),.35);background:rgba(var(--hi-rgb),.08);padding:6px 14px;border-radius:100px}
+.spot-info h3{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(48px,5.4vw,84px);line-height:.95;letter-spacing:1px}
+.spot-info p{color:var(--muted);font-size:16px;line-height:1.65;max-width:380px}
+.spot-pr{font:400 40px 'Bebas Neue',sans-serif;letter-spacing:1px;line-height:1;margin-top:4px;color:var(--hi)}
+.spot-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.spot-actions .buy-now-btn{width:auto;padding:15px 34px}
+.spot-ghost{font:700 12px 'Syne',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--text);text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(255,255,255,.3);transition:text-decoration-color .3s,color .3s}
+.spot-ghost:hover{color:var(--hi);text-decoration-color:var(--hi)}
+.spot-art{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:10px;align-items:center;padding:28px 28px 28px 0;min-width:0}
+.spot-art figure{position:relative;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(70px);transition:transform .9s cubic-bezier(.2,.7,.2,1) .25s,opacity .6s ease .25s}
+.spot-art figure+figure{transition-delay:.4s}
+.spot-slide.is-active .spot-art figure{opacity:1;transform:none}
+.spot-art img{width:100%;height:100%;max-height:470px;object-fit:contain;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
+.spot-art figcaption{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font:700 10px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.7);background:rgba(8,8,16,.6);border:1px solid rgba(255,255,255,.12);padding:4px 12px;border-radius:100px}
+.spot-dots{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.spot-dot{position:relative;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:100px;padding:9px 16px;cursor:pointer;color:var(--muted);font:700 11px 'Syne',sans-serif;letter-spacing:1.2px;text-transform:uppercase;transition:color .3s,border-color .3s}
+.spot-dot-name{position:relative;z-index:1}
+.spot-dot.active{color:var(--btn-fg);border-color:var(--hi)}
+.spot-dot::after{content:'';position:absolute;inset:0;background:var(--btn);transform-origin:left;transform:scaleX(0)}
+.spot-dot.active::after{animation:spotFill 5.5s linear forwards}
+.spotlight.is-paused .spot-dot.active::after{animation-play-state:paused}
+@keyframes spotFill{to{transform:scaleX(1)}}
+
+/* OFFER */
+.offer-banner{max-width:1200px;margin:46px auto 0;padding:22px 28px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;gap:18px 30px;flex-wrap:wrap;background:linear-gradient(120deg,rgba(var(--acc-rgb),.55),rgba(var(--hi-rgb),.1));border:1px solid rgba(var(--hi-rgb),.3)}
+.offer-main{font:400 clamp(26px,3.4vw,40px) 'Bebas Neue',sans-serif;letter-spacing:1.5px;line-height:1.05}
+.offer-main em{font-style:normal;color:var(--hi)}
+.offer-sub{font-size:14px;color:rgba(240,240,240,.82);margin-top:6px;line-height:1.5}
+.offer-codes{display:flex;gap:10px;flex-wrap:wrap}
+.offer-code{font:800 12px 'Syne',sans-serif;letter-spacing:2px;padding:10px 18px;border-radius:100px;border:1.5px dashed rgba(var(--hi-rgb),.7);background:rgba(8,8,16,.45);color:var(--hi);cursor:pointer;transition:background .25s,transform .2s}
+.offer-code:hover{background:rgba(8,8,16,.7);transform:translateY(-2px)}
+.offer-code small{display:block;font-size:10px;font-weight:600;letter-spacing:.6px;color:rgba(240,240,240,.7);margin-top:2px;text-transform:none}
+
+/* FINDER + CARDS */
+.finder{max-width:1280px;margin:0 auto;padding:56px 40px 90px;scroll-margin-top:90px}
+.finder-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:26px}
+.sort{display:inline-flex;align-items:center;gap:8px}
+.sort span{font:700 10px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.sort select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:100px;padding:9px 16px;font:13px 'DM Sans',sans-serif;cursor:pointer}
+.fit-note{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:22px;padding:14px 18px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025);font-size:13px;color:var(--muted);line-height:1.5}
+.fit-note strong{color:var(--text);font-weight:600;margin-right:6px}
+.tee-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.tee-card{background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .3s,box-shadow .4s,transform .3s}
+.tee-card:hover{transform:translateY(-5px);border-color:rgba(var(--hi-rgb),.35);box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.tee-card.enter{animation:cardSlideIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes cardSlideIn{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+.card-media{position:relative;overflow:hidden;background:#0a0a14;aspect-ratio:4/5}
+.slide-track{display:flex;height:100%;width:100%;transition:transform .6s cubic-bezier(.65,0,.25,1);cursor:pointer}
+.card-media.show-back .slide-track{transform:translateX(-100%)}
+.slide-track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;padding:12px 12px 44px;display:block}
+.card-badge{position:absolute;top:14px;left:14px;z-index:3;font:700 10px 'Syne',sans-serif;letter-spacing:1.6px;text-transform:uppercase;background:rgba(8,8,16,.72);color:var(--hi);border:1px solid rgba(var(--hi-rgb),.4);backdrop-filter:blur(6px);padding:5px 12px;border-radius:100px}
+.view-toggle{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:100px;background:rgba(8,8,16,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+.vt-glider{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:100px;background:var(--btn);transition:transform .4s cubic-bezier(.65,0,.25,1)}
+.view-toggle[data-view="back"] .vt-glider{transform:translateX(100%)}
+.vt-btn{position:relative;z-index:1;background:none;border:none;cursor:pointer;padding:6px 16px;border-radius:100px;color:rgba(255,255,255,.75);font:700 10px 'Syne',sans-serif;letter-spacing:1.4px;text-transform:uppercase;transition:color .3s}
+.vt-btn.active{color:var(--btn-fg)}
+.card-body{padding:18px 20px 22px;display:flex;flex-direction:column;flex:1}
+.card-body h3{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:28px;letter-spacing:1px;line-height:1.05}
+.card-blurb{color:var(--muted);font-size:13px;line-height:1.55;margin-top:6px}
+.buy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px}
 .pr{font:400 34px 'Bebas Neue',sans-serif;color:var(--hi);letter-spacing:1px;line-height:1}
-.buy{padding:12px 22px;background:var(--accent);color:#fff;border:none;font:800 12px 'Syne',sans-serif;letter-spacing:1.6px;text-transform:uppercase;border-radius:100px;cursor:pointer;transition:background .3s,transform .2s;box-shadow:0 10px 26px rgba(var(--acc-rgb),.3)}
-.buy:hover{background:#c4140a;transform:translateY(-2px)}
-.note{max-width:720px;margin:0 auto 60px;padding:24px 28px;border:1px solid rgba(169,14,2,.35);background:rgba(169,14,2,.08);border-radius:18px;font-size:14px;line-height:1.7}
-.note b{color:var(--hi)}
-.order{text-align:center;padding:0 20px 70px}
-.order-banner{max-width:900px;margin:0 auto;background:linear-gradient(135deg,rgba(var(--acc-rgb),.32),rgba(var(--hi-rgb),.05));border:1px solid rgba(var(--hi-rgb),.2);border-radius:28px;padding:46px 34px}
-.order-banner h3{font:400 clamp(32px,4.5vw,48px) 'Bebas Neue',sans-serif;margin-bottom:10px}
-.order-banner p{color:var(--muted);margin-bottom:26px}
-.btn{display:inline-flex;align-items:center;gap:12px;padding:16px 40px;text-decoration:none;font:700 13px 'Syne',sans-serif;letter-spacing:3px;text-transform:uppercase;border-radius:100px;margin:6px}
-.btn.fill{background:var(--hi);color:#2e2400}
-.btn.ghost{color:#fff;border:1px solid rgba(255,255,255,.15)}
-footer{background:#04040a;border-top:1px solid var(--border);padding:34px 20px;text-align:center;color:var(--muted);font-size:13px}
+.buy-now-btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;background:var(--btn);color:var(--btn-fg);border:none;font:800 12px 'Syne',sans-serif;letter-spacing:1.6px;text-transform:uppercase;border-radius:100px;cursor:pointer;transition:background .3s,transform .2s;box-shadow:0 10px 26px rgba(var(--acc-rgb),.3)}
+.buy-now-btn:hover{background:var(--btn-hover);transform:translateY(-2px)}
+
+/* SIZE / CARE / ORDER */
+.size-section{max-width:720px;margin:0 auto 60px;background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:24px;overflow:hidden}
+.size-header{padding:30px 36px 0;display:flex;align-items:center;gap:14px}
+.size-header h3{font:400 32px 'Bebas Neue',sans-serif;letter-spacing:1px}
+.size-note{padding:14px 36px 20px;font-size:13px;color:var(--muted);line-height:1.6}
+.size-section img{width:100%;display:block}
+.size-warning{padding:20px 36px;display:flex;align-items:center;gap:12px;background:rgba(var(--acc-rgb),.06);border-top:1px solid var(--border);font:600 12px 'Syne',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--hi)}
+.care-section{max-width:720px;margin:0 auto 60px}
+.care-card{background:rgba(169,14,2,.08);border:1px solid rgba(169,14,2,.35);border-radius:18px;padding:26px 30px;display:flex;gap:18px;align-items:flex-start}
+.care-icon{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:rgba(169,14,2,.2);display:flex;align-items:center;justify-content:center;font-size:20px}
+.care-text h4{font:700 13px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--hi);margin-bottom:8px}
+.care-text p{font-size:14px;line-height:1.7;opacity:.9}
+.care-text p strong{color:var(--hi)}
+.order-section{text-align:center;padding:0 20px 60px}
+.order-banner{max-width:900px;margin:0 auto;background:linear-gradient(135deg,rgba(var(--acc-rgb),.32),rgba(var(--hi-rgb),.05));border:1px solid rgba(var(--hi-rgb),.2);border-radius:28px;padding:50px 40px}
+.order-banner h3{font:400 clamp(32px,4.5vw,48px) 'Bebas Neue',sans-serif;letter-spacing:1px;margin-bottom:10px}
+.order-section p{color:var(--muted);font-size:15px;margin-bottom:30px}
+.order-btn{display:inline-flex;align-items:center;gap:14px;padding:18px 50px;background:var(--hi);color:#2e2400;text-decoration:none;font:700 13px 'Syne',sans-serif;letter-spacing:3px;text-transform:uppercase;border-radius:100px;transition:transform .2s}
+.order-btn:hover{transform:scale(1.04)}
+.whatsapp-btn{display:inline-flex;align-items:center;gap:14px;padding:18px 50px;background:transparent;color:#fff;text-decoration:none;font:700 13px 'Syne',sans-serif;letter-spacing:3px;text-transform:uppercase;border-radius:100px;border:1px solid rgba(255,255,255,.15);transition:border-color .3s,background .3s,transform .2s;margin-left:16px}
+.whatsapp-btn:hover{border-color:#25d366;background:rgba(37,211,102,.08);transform:scale(1.04)}
+footer{background:#04040a;border-top:1px solid var(--border);padding:40px;text-align:center}
+footer p{color:var(--muted);font-size:13px}
 footer a{color:var(--hi);text-decoration:none}
-@media (max-width:900px){nav{padding:12px 20px}.nav-links{display:none}.shop{padding:44px 20px 60px}}
-@media (max-width:560px){.grid{grid-template-columns:1fr}.btn{width:100%;justify-content:center}}
-@media (prefers-reduced-motion:reduce){.ticker{animation:none}.track,.glider{transition:none}}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+.reveal.active{opacity:1;transform:translateY(0)}
+@keyframes fade-up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+@media (max-width:900px){
+.trust-strip{grid-template-columns:repeat(2,1fr);padding:22px 20px 0}
+.offer-banner{margin:34px 20px 0}
+.nav-links{display:none}
+.hamburger{display:flex}
+.page-header{min-height:auto;padding-top:120px;padding-bottom:40px}
+.spot-slide{grid-template-columns:1fr;min-height:0}
+.spot-art{order:-1;padding:24px 20px 0;height:340px}
+.spot-info{padding:22px 24px 34px}
+.spot-info p{max-width:none}
+}
+@media (max-width:768px){
+nav{padding:14px 20px}
+.nav-logo img{height:36px}
+.nav-cta{padding:9px 16px;font-size:11px}
+.header-meta{gap:10px}
+.meta-chip{font-size:10px;padding:7px 14px}
+.ticker span{font-size:16px;padding:0 22px}
+.ticker span::after{margin-left:22px}
+.section-title{margin-bottom:32px}
+.spotlight{padding:36px 20px 10px}
+.spot-art{height:280px;gap:6px;padding:20px 12px 0}
+.spot-dots{justify-content:center;gap:8px;margin-top:14px}
+.spot-dot{width:30px;height:6px;padding:0;border-radius:6px}
+.spot-dot-name{display:none}
+.finder{padding:40px 20px 70px}
+.tee-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.card-body{padding:14px 14px 16px}
+.card-body h3{font-size:22px}
+.card-blurb{display:none}
+.buy-row{flex-direction:column;align-items:stretch;gap:10px}
+.pr{font-size:26px}
+.buy-now-btn{width:100%;padding:11px 14px;font-size:11px}
+.slide-track img{padding:8px 8px 42px}
+.size-section{margin:0 20px 40px}
+.size-header{padding:24px 24px 0}
+.size-note{padding:12px 24px 16px}
+.size-warning{padding:16px 24px;font-size:11px}
+.care-section{margin:0 20px 40px}
+.care-card{flex-direction:column;padding:20px}
+.order-banner{padding:34px 22px}
+.order-section{padding:0 20px 80px}
+.order-btn,.whatsapp-btn{width:100%;justify-content:center;padding:16px 20px}
+.whatsapp-btn{margin-left:0;margin-top:12px}
+footer{padding:30px 20px}
+}
+@media (max-width:480px){.trust-strip{grid-template-columns:1fr}.hero-cta{width:100%}.offer-codes{width:100%}.offer-code{flex:1;text-align:center}}
+@media (max-width:420px){.page-header h1{font-size:clamp(48px,14vw,72px)}.spot-art{height:240px}.spot-actions .buy-now-btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.ticker,.pulse-glow{animation:none}.spot-track,.slide-track,.vt-glider,.spot-art figure{transition:none!important}.spot-art figure{opacity:1;transform:none}.spot-dot.active::after{animation:none;transform:scaleX(1)}.tee-card.enter{animation:none}}
 </style>
 </head>
 <body>
-<nav>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="navbar">
   <a href="index.html" class="nav-logo"><img src="LOGO.png" alt="AARAMBH"></a>
   <ul class="nav-links">
     <li><a href="polo.html">Polos</a></li>
@@ -85,89 +247,320 @@ footer a{color:var(--hi);text-decoration:none}
     <li><a href="hoodie.html">Hoodies</a></li>
     <li><a href="shirt.html">Shirts</a></li>
     <li><a href="croptop.html">Ladies</a></li>
+    <li><a href="mailto:arambhofficial2025@gmail.com">Contact</a></li>
   </ul>
+  <a href="tel:9405074832" class="nav-cta">📞 Order Now</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="polo.html">Polos</a>
+  <a href="oversized.html">Oversized</a>
+  <a href="regular.html">Regular Fit</a>
+  <a href="raglan.html" class="active">Raglan</a>
+  <a href="hoodie.html">Hoodies</a>
+  <a href="shirt.html">Shirts</a>
+  <a href="croptop.html">Ladies</a>
+  <a href="mailto:arambhofficial2025@gmail.com">Contact</a>
+  <a href="tel:9405074832">📞 Order Now</a>
+</div>
 
 <header class="page-header">
-  <div class="breadcrumb"><a href="index.html">Home</a> / Collections</div>
+  <div class="pulse-glow"></div>
+  <div class="breadcrumb"><a href="index.html">Home</a><span>/</span>Collections</div>
   <h1>RAG<span>LAN</span></h1>
   <p>Contrast sleeves. Bold prints. Just dropped.</p>
-  <div class="chips"><span class="chip hot">New Drop</span><span class="chip">3 Designs</span><span class="chip">Front + Back Print</span><span class="chip">From ₹649</span></div>
+  <div class="header-meta"><span class="meta-chip hot">New Drop</span><span class="meta-chip">Contrast Sleeves</span><span class="meta-chip">3 Designs</span><span class="meta-chip">Front + Back Print</span><span class="meta-chip">From ₹649</span></div>
+  <a class="hero-cta" href="#designs">Shop raglan</a>
 </header>
 
-<div class="ticker-wrap" aria-hidden="true"><div class="ticker"><span>Raglan Collection</span><span>Just Dropped</span><span>AARAMBH</span><span>Gods Plan</span><span>Chaos</span><span>Adrenaline</span><span>Raglan Collection</span><span>Just Dropped</span><span>AARAMBH</span><span>Gods Plan</span><span>Chaos</span><span>Adrenaline</span></div></div>
+<div class="ticker-wrap" aria-hidden="true"><div class="ticker"><span>Raglan Collection</span><span>Just Dropped</span><span>AARAMBH</span><span>Gods Plan</span><span>Chaos</span><span>Adrenaline</span><span>Contrast Sleeves</span><span>Raglan Collection</span><span>Just Dropped</span><span>AARAMBH</span><span>Gods Plan</span><span>Chaos</span><span>Adrenaline</span><span>Contrast Sleeves</span></div></div>
 
-<section class="shop" id="designs">
-  <span class="label">Fresh from AARAMBH</span>
-  <h2 class="title">PICK YOUR RAGLAN</h2>
-  <div class="grid" id="grid"></div>
+<div class="trust-strip">
+  <div class="trust-item"><span class="ti-icon">💵</span><div><b>Cash on Delivery</b><span>Pay when it reaches you</span></div></div>
+  <div class="trust-item"><span class="ti-icon">🔒</span><div><b>Secure online payment</b><span>UPI, cards and netbanking</span></div></div>
+  <div class="trust-item"><span class="ti-icon">🔁</span><div><b>3-day size exchange</b><span>After your order is delivered</span></div></div>
+  <div class="trust-item"><span class="ti-icon">🎨</span><div><b>DTF printed</b><span>Bold front and back designs</span></div></div>
+</div>
+
+<section class="spotlight" id="latestDrop" aria-roledescription="carousel" aria-label="Featured raglan designs">
+  <div class="spot-top">
+    <div>
+      <span class="justdropped-badge">Just dropped</span>
+      <h2 class="section-title" style="margin:14px 0 0;">LATEST RAGLAN</h2>
+    </div>
+    <div class="spot-nav">
+      <button class="spot-arrow" id="spotPrev" type="button" aria-label="Previous style">&#8592;</button>
+      <button class="spot-arrow" id="spotNext" type="button" aria-label="Next style">&#8594;</button>
+    </div>
+  </div>
+  <div class="spot-viewport" id="spotViewport" tabindex="0" aria-label="Featured designs. Swipe or use the arrow keys.">
+    <div class="spot-track" id="spotTrack"></div>
+  </div>
+  <div class="spot-dots" id="spotDots" role="group" aria-label="Choose a design"></div>
 </section>
 
-<div class="note"><b>Care instructions:</b> Printed tees are DTF printed. Turn the tee inside out before washing, avoid direct ironing on the print, and air dry for best results.</div>
-
-<div class="order">
-  <div class="order-banner">
-    <h3>WEAR THE RAGLAN VIBE</h3>
-    <p>Order directly or ask us anything on WhatsApp.</p>
-    <a href="order.html" class="btn fill">🛒 Place Order</a>
-    <a href="https://wa.me/919405074832?text=Hi%20AARAMBH%2C%20I%20want%20to%20order%20a%20Raglan%20tee" class="btn ghost">💬 WhatsApp Us</a>
+<div class="offer-banner">
+  <div>
+    <div class="offer-main">First order with us? <em>Save 10%</em></div>
+    <div class="offer-sub">Use FIRSTDROP10 at checkout. Buying 3 or more tees? TRIO10 takes 10% off. Tap a code to copy it.</div>
+  </div>
+  <div class="offer-codes">
+    <button type="button" class="offer-code" data-code="TRIO10">TRIO10<small>10% off 3+ tees</small></button>
+    <button type="button" class="offer-code" data-code="FIRSTDROP10">FIRSTDROP10<small>10% off your first order</small></button>
   </div>
 </div>
 
-<footer>© 2025 AARAMBH — <a href="mailto:arambhofficial2025@gmail.com">arambhofficial2025@gmail.com</a> — <a href="tel:9405074832">9405074832</a></footer>
+<section class="finder" id="designs">
+  <span class="section-label">Fresh from AARAMBH</span>
+  <div class="finder-row">
+    <h2 class="section-title" style="margin-bottom:0;">PICK YOUR RAGLAN</h2>
+    <label class="sort"><span>Sort</span>
+      <select id="sortSelect">
+        <option value="featured">Featured</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
+    </label>
+  </div>
+  <div class="fit-note"><span><strong>Raglan fit</strong> Contrast sleeves, printed front and back</span><span><strong>Print</strong> DTF (Direct-to-Film)</span></div>
+  <div class="tee-grid" id="grid"></div>
+</section>
+
+<div class="size-section reveal">
+  <div class="size-header"><span>📐</span><h3>Size Chart</h3></div>
+  <p class="size-note">Measure once, order right. Use the chart below to find your perfect fit.</p>
+  <img src="raglanSizeChart.jpeg" alt="AARAMBH Raglan Collection Size Chart" loading="lazy">
+  <div class="size-warning">⚠️ &nbsp; Always check the size chart before ordering</div>
+</div>
+
+<div class="care-section reveal">
+  <div class="care-card">
+    <div class="care-icon">🧺</div>
+    <div class="care-text">
+      <h4>Care Instructions (Printed Tees)</h4>
+      <p>Printed tees are <strong>DTF (Direct-to-Film) printed</strong>. For the design to last wash after wash, always turn the t-shirt <strong>inside out before washing</strong>. Avoid direct ironing on the print and skip the dryer when possible. Air dry inside out for best results.</p>
+    </div>
+  </div>
+</div>
+
+<div class="order-section reveal">
+  <div class="order-banner">
+    <h3>WEAR THE RAGLAN VIBE</h3>
+    <p>Order directly or ask us anything on WhatsApp.</p>
+    <a href="order.html" class="order-btn">🛒 Place Order</a>
+    <a href="https://wa.me/919405074832?text=Hi%20AARAMBH%2C%20I%20want%20to%20order%20a%20Raglan%20tee" class="whatsapp-btn">💬 WhatsApp Us</a>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 AARAMBH — <a href="mailto:arambhofficial2025@gmail.com">arambhofficial2025@gmail.com</a> — <a href="tel:9405074832">9405074832</a></p>
+</footer>
 
 <script>
 /* File names must match exactly what is uploaded (spaces included). */
 const RAGLANS = [
-  { name: 'Gods Plan Raglan', badge: 'New Arrival', price: 699, front: 'Gods Plan Raglan-front.jpeg', back: 'Gods Plan Raglan-back.jpeg', blurb: 'Printed raglan tee with a bold statement design. Front &amp; back designs included.' },
-  { name: 'Chaos Raglan', badge: 'New Arrival', price: 699, front: 'Chaos Raglan front.jpeg', back: 'Chaos Raglan back.jpeg', blurb: 'Printed raglan tee built on pure street energy. Front &amp; back designs included.' },
-  { name: 'Adrenaline Raglan', badge: 'New Arrival', price: 649, front: 'Adernaline Raglan -front.jpeg', back: 'Adernaline Raglan -back.jpeg', blurb: 'Printed raglan tee for the fast and fearless. Front &amp; back designs included.' }
+  { name: 'Gods Plan Raglan', badge: 'New Arrival', price: 699, tint: '169,14,2', front: 'Gods Plan Raglan-front.jpeg', back: 'Gods Plan Raglan-back.jpeg', blurb: 'Printed raglan tee with a bold statement design. Front &amp; back designs included.' },
+  { name: 'Chaos Raglan', badge: 'New Arrival', price: 699, tint: '125,140,154', front: 'Chaos Raglan front.jpeg', back: 'Chaos Raglan back.jpeg', blurb: 'Printed raglan tee built on pure street energy. Front &amp; back designs included.' },
+  { name: 'Adrenaline Raglan', badge: 'New Arrival', price: 649, tint: '233,120,44', front: 'Adernaline Raglan -front.jpeg', back: 'Adernaline Raglan -back.jpeg', blurb: 'Printed raglan tee for the fast and fearless. Front &amp; back designs included.' }
 ];
 const TYPE = 'Printed Raglan Tee';
 const src = f => encodeURI(f);
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="100%" height="100%" fill="#101018"/><text x="50%" y="50%" fill="#9A96A8" font-family="sans-serif" font-size="32" text-anchor="middle">Image coming soon</text></svg>');
 
-document.getElementById('grid').innerHTML = RAGLANS.map((p, n) => `
-  <article class="card">
-    <div class="media" data-n="${n}">
-      <div class="track" role="link" tabindex="0" aria-label="View ${p.name} details">
+/* If prices.js knows this product, its price wins so the card matches product.html. Typed prices are the backup. */
+RAGLANS.forEach(p => {
+  try { if (window.AARAMBH_PRICES) { const v = window.AARAMBH_PRICES.get(TYPE, p.name, 'Default'); if (v != null) p.price = v; } } catch (e) {}
+});
+
+document.addEventListener('error', e => {
+  if (e.target instanceof HTMLImageElement && e.target.getAttribute('src') !== FALLBACK) e.target.src = FALLBACK;
+}, true);
+
+/* ===== build cards + spotlight ===== */
+const grid = document.getElementById('grid');
+grid.innerHTML = RAGLANS.map((p, n) => `
+  <article class="tee-card" data-n="${n}" data-price="${p.price}" data-order="${n + 1}">
+    <div class="card-media">
+      <div class="slide-track" role="link" tabindex="0" aria-label="View ${p.name} details">
         <img src="${src(p.front)}" alt="${p.name} front" loading="lazy">
         <img src="${src(p.back)}" alt="${p.name} back" loading="lazy">
       </div>
-      <span class="badge">${p.badge}</span>
-      <div class="toggle" role="group" aria-label="Choose view"><span class="glider" aria-hidden="true"></span><button type="button" class="vt on" data-view="front" aria-pressed="true">Front</button><button type="button" class="vt" data-view="back" aria-pressed="false">Back</button></div>
+      <span class="card-badge">${p.badge}</span>
+      <div class="view-toggle" data-view="front" role="group" aria-label="Choose view"><span class="vt-glider" aria-hidden="true"></span><button type="button" class="vt-btn active" data-view="front" aria-pressed="true">Front</button><button type="button" class="vt-btn" data-view="back" aria-pressed="false">Back</button></div>
     </div>
-    <div class="body">
+    <div class="card-body">
       <h3>${p.name}</h3>
-      <p class="blurb">${p.blurb}</p>
-      <div class="row"><div class="pr">₹${p.price}</div><button class="buy" type="button" data-n="${n}">Buy now</button></div>
+      <p class="card-blurb">${p.blurb}</p>
+      <div class="buy-row"><div class="pr">₹${p.price}</div><button class="buy-now-btn" type="button" data-n="${n}">Buy now</button></div>
     </div>
   </article>`).join('');
 
-document.addEventListener('error', e => {
-  if (e.target instanceof HTMLImageElement && e.target.src !== FALLBACK) e.target.src = FALLBACK;
-}, true);
+const total = RAGLANS.length;
+document.getElementById('spotTrack').innerHTML = RAGLANS.map((p, n) => `
+  <article class="spot-slide" style="--tint:${p.tint}" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${total}">
+    <div class="spot-info">
+      <span class="spot-tag">${p.badge}</span>
+      <h3>${p.name}</h3>
+      <p>${p.blurb}</p>
+      <div class="spot-pr">₹${p.price}</div>
+      <div class="spot-actions"><button class="buy-now-btn" type="button" data-n="${n}">Buy now</button><a class="spot-ghost" href="#designs">Browse all styles</a></div>
+    </div>
+    <div class="spot-art">
+      <figure><img src="${src(p.front)}" alt="${p.name} front" decoding="async" draggable="false"><figcaption>Front</figcaption></figure>
+      <figure><img src="${src(p.back)}" alt="${p.name} back" decoding="async" draggable="false"><figcaption>Back</figcaption></figure>
+    </div>
+  </article>`).join('');
+document.getElementById('spotDots').innerHTML = RAGLANS.map((p, n) => `<button type="button" class="spot-dot${n === 0 ? ' active' : ''}" data-i="${n}" aria-label="${p.name}"><span class="spot-dot-name">${p.name.replace(' Raglan', '')}</span></button>`).join('');
 
-function setView(media, view) {
-  media.classList.toggle('back', view === 'back');
-  media.querySelectorAll('.vt').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-}
+/* ===== buy now ===== */
 function buyNow(n) {
   const p = RAGLANS[n];
   const q = new URLSearchParams({ product: p.name, type: TYPE, color: 'Default', price: String(p.price), image: p.front, image2: p.back });
   window.location.href = 'product.html?' + q.toString();
 }
-document.querySelectorAll('.media').forEach(m => {
-  m.querySelectorAll('.vt').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setView(m, b.dataset.view); }));
-  if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    m.addEventListener('mouseenter', () => setView(m, 'back'));
-    m.addEventListener('mouseleave', () => setView(m, 'front'));
-  }
-  const t = m.querySelector('.track');
-  t.addEventListener('click', () => buyNow(Number(m.dataset.n)));
-  t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buyNow(Number(m.dataset.n)); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.buy-now-btn[data-n]');
+  if (b) buyNow(Number(b.dataset.n));
 });
-document.querySelectorAll('.buy').forEach(b => b.addEventListener('click', () => buyNow(Number(b.dataset.n))));
+
+/* ===== mobile menu ===== */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const menuBackdrop = document.getElementById('menuBackdrop');
+function closeMenu() { hamburger.classList.remove('open'); mobileMenu.classList.remove('open'); menuBackdrop.classList.remove('open'); hamburger.setAttribute('aria-expanded', 'false'); }
+hamburger.addEventListener('click', () => {
+  const open = mobileMenu.classList.toggle('open');
+  hamburger.classList.toggle('open', open);
+  menuBackdrop.classList.toggle('open', open);
+  hamburger.setAttribute('aria-expanded', open);
+});
+menuBackdrop.addEventListener('click', closeMenu);
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+/* ===== card front / back ===== */
+function setView(media, view) {
+  media.classList.toggle('show-back', view === 'back');
+  const t = media.querySelector('.view-toggle');
+  t.dataset.view = view;
+  t.querySelectorAll('.vt-btn').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+}
+const touchPeek = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    const m = entry.target;
+    clearInterval(m._peek);
+    if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+      m._peek = setInterval(() => {
+        if (Date.now() < (m._holdUntil || 0)) return;
+        setView(m, m.classList.contains('show-back') ? 'front' : 'back');
+      }, 3200);
+    }
+  });
+}, { threshold: [0, 0.6, 1] });
+
+document.querySelectorAll('.card-media').forEach(media => {
+  media.querySelectorAll('.vt-btn').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation(); setView(media, b.dataset.view); media._holdUntil = Date.now() + 9000;
+  }));
+  if (finePointer) {
+    media.addEventListener('mouseenter', () => { media._hover = setTimeout(() => setView(media, 'back'), 250); });
+    media.addEventListener('mouseleave', () => { clearTimeout(media._hover); setView(media, 'front'); });
+  } else if (!reduceMotion) touchPeek.observe(media);
+  const track = media.querySelector('.slide-track');
+  const open = () => buyNow(Number(media.closest('.tee-card').dataset.n));
+  track.addEventListener('click', open);
+  track.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+});
+
+/* ===== sort ===== */
+document.getElementById('sortSelect').addEventListener('change', e => {
+  const cards = [...grid.querySelectorAll('.tee-card')];
+  const key = { featured: c => Number(c.dataset.order), low: c => Number(c.dataset.price), high: c => -Number(c.dataset.price) }[e.target.value];
+  cards.sort((a, b) => key(a) - key(b) || Number(a.dataset.order) - Number(b.dataset.order));
+  cards.forEach((c, i) => {
+    grid.appendChild(c);
+    c.classList.remove('enter');
+    if (!reduceMotion) { c.style.setProperty('--i', i); void c.offsetWidth; c.classList.add('enter'); }
+  });
+});
+
+/* ===== spotlight ===== */
+const spot = document.getElementById('latestDrop');
+const spotViewport = document.getElementById('spotViewport');
+const spotTrack = document.getElementById('spotTrack');
+const slides = [...spotTrack.querySelectorAll('.spot-slide')];
+const dots = [...document.querySelectorAll('.spot-dot')];
+let spotIdx = 0;
+function goSpot(i) {
+  spotIdx = (i + slides.length) % slides.length;
+  spotTrack.style.transform = `translateX(${-spotIdx * 100}%)`;
+  slides.forEach((s, k) => { s.classList.toggle('is-active', k === spotIdx); if (k === spotIdx) s.removeAttribute('inert'); else s.setAttribute('inert', ''); });
+  dots.forEach((d, k) => {
+    d.classList.remove('active');
+    if (k === spotIdx) { void d.offsetWidth; d.classList.add('active'); d.setAttribute('aria-current', 'true'); } else d.removeAttribute('aria-current');
+  });
+}
+document.getElementById('spotPrev').addEventListener('click', () => goSpot(spotIdx - 1));
+document.getElementById('spotNext').addEventListener('click', () => goSpot(spotIdx + 1));
+dots.forEach(d => d.addEventListener('click', () => goSpot(Number(d.dataset.i))));
+document.getElementById('spotDots').addEventListener('animationend', e => { if (e.animationName === 'spotFill') goSpot(spotIdx + 1); });
+const pause = on => spot.classList.toggle('is-paused', on);
+spotViewport.addEventListener('mouseenter', () => pause(true));
+spotViewport.addEventListener('mouseleave', () => pause(false));
+spotViewport.addEventListener('focusin', () => pause(true));
+spotViewport.addEventListener('focusout', () => pause(false));
+document.addEventListener('visibilitychange', () => pause(document.hidden));
+new IntersectionObserver(es => es.forEach(e => pause(!e.isIntersecting)), { threshold: 0.3 }).observe(spot);
+spotViewport.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); goSpot(spotIdx + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goSpot(spotIdx - 1); }
+});
+let dragX = null, dragDX = 0;
+spotViewport.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (e.target.closest('button, a')) return;
+  dragX = e.clientX; dragDX = 0;
+});
+window.addEventListener('pointermove', e => {
+  if (dragX === null) return;
+  dragDX = e.clientX - dragX;
+  if (Math.abs(dragDX) > 6) { spotViewport.classList.add('dragging'); pause(true); spotTrack.style.transform = `translateX(calc(${-spotIdx * 100}% + ${dragDX}px))`; }
+});
+function endDrag() {
+  if (dragX === null) return;
+  const moved = dragDX; dragX = null;
+  spotViewport.classList.remove('dragging'); pause(false);
+  goSpot(Math.abs(moved) > 60 ? spotIdx + (moved < 0 ? 1 : -1) : spotIdx);
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+goSpot(0);
+
+/* ===== offer codes ===== */
+document.querySelectorAll('.offer-code[data-code]').forEach(b => b.addEventListener('click', () => {
+  const small = b.querySelector('small'), old = small.textContent;
+  try { if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.code); } catch (e) {}
+  small.textContent = 'Copied!';
+  setTimeout(() => { small.textContent = old; }, 1600);
+}));
+
+/* ===== cursor, reveal, navbar ===== */
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+(function ring() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px'; requestAnimationFrame(ring); })();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width = cursor.style.height = '20px'; cursorRing.style.width = cursorRing.style.height = '60px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width = cursor.style.height = '12px'; cursorRing.style.width = cursorRing.style.height = '40px'; });
+});
+const revealObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); }), { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60));
 </script>
 <script src="chatbot.js" defer></script>
 </body>

@@ -47,6 +47,10 @@
     raglan: {
       base: 699,
       designs: {
+        'Cross Dragon Raglan': 699,
+        'Cross Dragon': 699,
+        'Cross Dragon White Raglan': 699,
+        'Cross Dragon White': 699,
         'Gods Plan Raglan': 699,
         'Gods Plan': 699,
         'Chaos Raglan': 699,

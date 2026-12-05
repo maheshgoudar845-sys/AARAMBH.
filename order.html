@@ -30,19 +30,39 @@
     .summary-block{padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--border);}
     .summary-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
     .summary-heading h2{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
-    .cart-item-row{display:flex;gap:14px;align-items:center;padding:10px 0;}
-    .cart-item-row+.cart-item-row{border-top:1px dashed var(--border);}
+
+    /* ---- Reward progress bar ---- */
+    .reward{background:rgba(var(--accent2-rgb),0.05);border:1px solid rgba(var(--accent2-rgb),0.2);border-radius:16px;padding:14px 16px 16px;margin-bottom:14px;display:none;}
+    .reward.show{display:block;}
+    .reward-msg{font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.3px;color:var(--accent2);text-align:center;margin-bottom:12px;}
+    .reward-msg.done{color:#9be6b4;}
+    .reward-track-row{display:flex;align-items:center;gap:12px;}
+    .reward-track{flex:1;height:7px;border-radius:100px;background:rgba(255,255,255,0.1);overflow:hidden;}
+    .reward-fill{height:100%;width:0;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease;}
+    .reward-goal{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:'Syne',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);min-width:54px;}
+    .reward-goal .ico{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;background:rgba(255,255,255,0.04);transition:all .3s;}
+    .reward-goal.done{color:#9be6b4;}
+    .reward-goal.done .ico{border-color:#9be6b4;background:rgba(155,230,180,0.15);}
+
+    /* ---- Cart rows ---- */
+    .cart-item-row{display:flex;gap:14px;align-items:center;padding:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;}
+    .cart-item-row+.cart-item-row{margin-top:10px;}
     .cart-item-row img{width:64px;height:64px;object-fit:contain;background:#0a0a14;border-radius:12px;border:1px solid var(--border);padding:6px;flex-shrink:0;}
     .cart-item-info{flex:1;min-width:0;}
-    .cart-item-info h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .cart-item-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+    .cart-item-info h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .cart-item-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
     .cart-item-tags span{font-family:'Syne',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:1px solid var(--border);color:var(--muted);padding:3px 8px;border-radius:100px;}
-    .cart-item-qtyprice{display:flex;align-items:center;gap:10px;flex-shrink:0;}
-    .cart-item-qtyprice .price{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent2);white-space:nowrap;}
-    .cart-item-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:4px 6px;line-height:1;transition:color .2s;}
+    .stepper{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:100px;overflow:hidden;background:rgba(255,255,255,0.03);}
+    .stepper button{width:30px;height:28px;background:none;border:none;color:var(--text);font-size:16px;cursor:pointer;line-height:1;transition:background .2s;}
+    .stepper button:hover{background:rgba(255,255,255,0.08);}
+    .stepper span{min-width:26px;text-align:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+    .cart-item-qtyprice{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+    .cart-item-qtyprice .price{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent2);white-space:nowrap;line-height:1;}
+    .cart-item-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:2px 0;transition:color .2s;}
     .cart-item-remove:hover{color:#ff6b6b;}
     .empty-cart{text-align:center;padding:20px 0;color:var(--muted);font-size:13.5px;line-height:1.7;}
     .empty-cart a{color:var(--accent2);}
+
     .form-group{margin-bottom:18px;}
     .form-group label{display:block;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
     .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
@@ -60,6 +80,18 @@
     .pincode-status.found{color:#9be6b4;}
     .pincode-status.error{color:#ff6b6b;}
     .pincode-spinner{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,0.25);border-top-color:var(--muted);animation:spin .7s linear infinite;}
+
+    /* ---- Coupon card ---- */
+    .coupon-card{border:1px dashed rgba(var(--accent2-rgb),0.35);background:rgba(var(--accent2-rgb),0.04);border-radius:16px;padding:16px;}
+    .coupon-card label{margin-bottom:10px;}
+    .coupon-row{display:flex;gap:10px;}
+    .apply-btn{flex-shrink:0;padding:0 22px;background:transparent;color:var(--accent2);border:1px solid var(--accent2);border-radius:12px;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s;}
+    .apply-btn:hover{background:var(--accent2);color:#2e2400;}
+    .coupon-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+    .coupon-chip{font-family:'Syne',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--text);background:rgba(255,255,255,0.05);border:1px dashed var(--border);padding:7px 12px;border-radius:100px;cursor:pointer;transition:border-color .2s,color .2s;}
+    .coupon-chip small{display:block;font-size:9px;font-weight:600;letter-spacing:.4px;color:var(--muted);text-transform:none;margin-top:2px;}
+    .coupon-chip:hover{border-color:var(--accent2);color:var(--accent2);}
+
     .delivery-box{margin-top:14px;background:rgba(var(--accent2-rgb),0.05);border:1px solid rgba(var(--accent2-rgb),0.2);border-radius:14px;padding:14px 18px;}
     .delivery-row{display:flex;align-items:center;justify-content:space-between;font-family:'Syne',sans-serif;font-size:12.5px;}
     .delivery-row+.delivery-row{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);}
@@ -76,13 +108,19 @@
     .pay-option.active .pay-icon{transform:scale(1.15);}
     .pay-option .pay-name{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
     .pay-option .pay-desc{font-size:10.5px;color:var(--muted);margin-top:4px;}
+
+    /* ---- Sticky checkout bar ---- */
+    .checkout-bar{position:sticky;bottom:0;z-index:50;margin:0 -30px -30px;padding:14px 30px 18px;background:rgba(15,15,26,0.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);}
+    .checkout-total{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-family:'Syne',sans-serif;}
+    .checkout-total .t-label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);}
+    .checkout-total .t-value{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent2);line-height:1;}
     .submit-btn{width:100%;padding:16px 20px;background:var(--accent);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;border-radius:100px;cursor:pointer;transition:background .3s,transform .2s,box-shadow .3s;box-shadow:0 10px 30px rgba(var(--accent-rgb),0.3);display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;}
     .submit-btn:hover{background:#8a0b02;transform:translateY(-2px);}
     .submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
     .spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,0.35);border-top-color:#fff;animation:spin .7s linear infinite;display:none;}
     .submit-btn.loading .spinner{display:inline-block;}
     @keyframes spin{to{transform:rotate(360deg);}}
-    .trust-row{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:20px;padding-top:20px;border-top:1px solid var(--border);}
+    .trust-row{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);}
     .trust-row span{font-family:'Syne',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);}
     .side-card{position:sticky;top:90px;}
     .side-card h3{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin-bottom:10px;}
@@ -111,9 +149,8 @@
     footer{text-align:center;padding:30px 20px;border-top:1px solid var(--border);}
     footer p{color:var(--muted);font-size:12.5px;}
     footer a{color:var(--accent2);text-decoration:none;}
-    .copy-btn{background:var(--accent2);color:#2e2400;border:none;font-family:'Syne',sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:6px 12px;border-radius:100px;cursor:pointer;}
     @media(max-width:860px){.page-wrap{grid-template-columns:1fr;}.side-card{position:static;}}
-    @media(max-width:480px){nav{padding:14px 20px;}.page-wrap{padding:30px 16px 70px;}.card{padding:22px;}.form-row{grid-template-columns:1fr;}}
+    @media(max-width:480px){nav{padding:14px 20px;}.page-wrap{padding:30px 16px 70px;}.card{padding:22px;}.form-row{grid-template-columns:1fr;}.checkout-bar{margin:0 -22px -22px;padding:12px 22px 16px;}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important;}}
   </style>
 </head>
@@ -132,6 +169,15 @@
       <div class="card">
         <div class="summary-block">
           <div class="summary-heading"><h2 id="summaryHeading">Your Order</h2></div>
+
+          <div class="reward" id="reward">
+            <div class="reward-msg" id="rewardMsg"></div>
+            <div class="reward-track-row">
+              <div class="reward-track"><div class="reward-fill" id="rewardFill"></div></div>
+              <div class="reward-goal" id="rewardGoal"><span class="ico">🎁</span><span>8% OFF</span></div>
+            </div>
+          </div>
+
           <div id="cartItemsList"></div>
         </div>
 
@@ -212,12 +258,19 @@
           </div>
 
           <div class="form-group" id="group-coupon">
-            <label for="couponCode">Discount Code (optional, one use per account)</label>
-            <div style="display:flex; gap:10px;">
-              <input type="text" id="couponCode" name="couponCode" placeholder="Have a code?" maxlength="20" style="text-transform:uppercase;">
-              <button type="button" class="copy-btn" id="applyCouponBtn" style="flex-shrink:0; padding:0 18px;">Apply</button>
+            <div class="coupon-card">
+              <label for="couponCode">🏷️ Discount Code (optional, one use per account)</label>
+              <div class="coupon-row">
+                <input type="text" id="couponCode" name="couponCode" placeholder="Have a code?" maxlength="20" style="text-transform:uppercase;">
+                <button type="button" class="apply-btn" id="applyCouponBtn">Apply</button>
+              </div>
+              <div class="coupon-chips">
+                <div class="coupon-chip" data-code="NITG10">NITG10<small>10% off</small></div>
+                <div class="coupon-chip" data-code="FIRSTDROP10">FIRSTDROP10<small>10% off</small></div>
+                <div class="coupon-chip" data-code="TRIO10">TRIO10<small>10% off 3+ tees</small></div>
+              </div>
+              <div class="pincode-status" id="couponStatus"><span id="couponStatusText"></span></div>
             </div>
-            <div class="pincode-status" id="couponStatus"><span id="couponStatusText"></span></div>
           </div>
 
           <div class="delivery-box" id="deliveryBox">
@@ -256,15 +309,18 @@
             </div>
           </div>
 
-          <button type="submit" class="submit-btn" id="submitBtn">
-            <span class="spinner"></span>
-            <span id="submitBtnText">🛒 Confirm Order</span>
-          </button>
-
           <div class="trust-row">
             <span>🔒 Secure Checkout</span>
             <span>📦 Fast Dispatch</span>
             <span>💬 Direct Owner Support</span>
+          </div>
+
+          <div class="checkout-bar">
+            <div class="checkout-total"><span class="t-label">Estimated total</span><span class="t-value" id="barTotal">—</span></div>
+            <button type="submit" class="submit-btn" id="submitBtn">
+              <span class="spinner"></span>
+              <span id="submitBtnText">🛒 Confirm Order</span>
+            </button>
           </div>
         </form>
 
@@ -424,12 +480,16 @@
               <span>${esc(item.type || '—')}</span>
               <span>${esc(item.color || '—')}</span>
               ${item.size ? `<span>Size ${esc(item.size)}</span>` : ''}
-              <span>Qty ${esc(item.qty)}</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="qty-btn" data-idx="${idx}" data-d="-1" aria-label="Decrease quantity">−</button>
+              <span>${esc(item.qty)}</span>
+              <button type="button" class="qty-btn" data-idx="${idx}" data-d="1" aria-label="Increase quantity">+</button>
             </div>
           </div>
           <div class="cart-item-qtyprice">
             <span class="price">₹${item.price * item.qty}</span>
-            ${cartMode ? `<button type="button" class="cart-item-remove" data-idx="${idx}" title="Remove">✕</button>` : ''}
+            ${orderItems.length > 1 ? `<button type="button" class="cart-item-remove" data-idx="${idx}" title="Remove">Remove</button>` : ''}
           </div>
         </div>
       `).join('');
@@ -442,7 +502,19 @@
       updateOrderTotal();
       scheduleCartSave();
     }
+    function changeQty(idx, delta) {
+      const it = orderItems[idx];
+      if (!it) return;
+      it.qty = Math.max(1, Math.min(10, it.qty + delta));
+      if (cartMode) saveCart(orderItems);
+      if (!multi && orderItems.length === 1) quantityInput.value = it.qty;
+      renderSummary();
+      updateOrderTotal();
+      scheduleCartSave();
+    }
     cartItemsList.addEventListener('click', (e) => {
+      const q = e.target.closest('.qty-btn');
+      if (q) { changeQty(Number(q.dataset.idx), Number(q.dataset.d)); return; }
       const btn = e.target.closest('.cart-item-remove');
       if (!btn) return;
       removeItem(Number(btn.dataset.idx));
@@ -470,12 +542,18 @@
     const submitBtn = document.getElementById('submitBtn');
     const submitBtnText = document.getElementById('submitBtnText');
     let selectedMethod = 'COD';
+    let isLoading = false;
+
+    function btnLabel() {
+      const base = selectedMethod === 'ONLINE' ? '💳 Pay Securely' : '🛒 Confirm Order';
+      return (pincodeConfirmed && orderItems.length) ? base + ' · ₹' + calcPricing().total : base;
+    }
 
     function selectMethod(method) {
       selectedMethod = method;
       payCOD.classList.toggle('active', method === 'COD');
       payOnline.classList.toggle('active', method === 'ONLINE');
-      submitBtnText.textContent = method === 'ONLINE' ? '💳 Pay Securely' : '🛒 Confirm Order';
+      if (!isLoading) submitBtnText.textContent = btnLabel();
     }
 
     // Backend address comes from site-config.js
@@ -601,6 +679,32 @@
       }
     }
 
+    // Progress bar toward the automatic 3-tee discount (uses the same rule as the server)
+    function updateReward(p) {
+      const box = $('reward');
+      if (!orderItems.length) { box.classList.remove('show'); return; }
+      box.classList.add('show');
+      const need = 3 - p.bundleQty;
+      const msg = $('rewardMsg');
+      const goal = $('rewardGoal');
+      $('rewardFill').style.width = Math.min(100, Math.round((p.bundleQty / 3) * 100)) + '%';
+      if (p.sale) {
+        msg.className = 'reward-msg done';
+        msg.textContent = '🔥 Black Friday: 15% off your oversized tees is applied';
+        goal.classList.add('done');
+      } else if (need <= 0) {
+        msg.className = 'reward-msg done';
+        msg.textContent = '🎉 You unlocked 8% off your order';
+        goal.classList.add('done');
+      } else {
+        msg.className = 'reward-msg';
+        msg.textContent = p.bundleQty === 0
+          ? 'Buy 3 oversized or printed tees and get 8% off'
+          : 'Add ' + need + ' more oversized or printed tee' + (need > 1 ? 's' : '') + ' to unlock 8% off';
+        goal.classList.remove('done');
+      }
+    }
+
     function updateOrderTotal() {
       const p = calcPricing();
       $('productLineLabel').textContent = orderItems.length > 1 ? 'Items (' + orderItems.reduce((s, i) => s + i.qty, 0) + ')' : 'Product';
@@ -613,7 +717,10 @@
         ? esc($('state').value) + '<span class="delivery-zone-tag ' + (isNearZone ? 'near' : 'far') + '">' + (isNearZone ? 'Nearby' : 'Standard') + '</span>'
         : 'Enter pincode to calculate';
       $('orderTotalValue').textContent = orderItems.length && pincodeConfirmed ? '₹' + p.total : 'Enter pincode above';
+      $('barTotal').textContent = !orderItems.length ? '—' : (pincodeConfirmed ? '₹' + p.total : '₹' + (p.subtotal - p.discount) + ' + delivery');
       $('pincodeRequiredNotice').style.display = pincodeConfirmed ? 'none' : 'block';
+      if (!isLoading) submitBtnText.textContent = btnLabel();
+      updateReward(p);
       refreshCouponStatus();
     }
 
@@ -681,6 +788,13 @@
       }
       updateOrderTotal();
     });
+    // Tap a code chip to fill and apply it
+    document.querySelectorAll('.coupon-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        $('couponCode').value = chip.dataset.code;
+        $('applyCouponBtn').click();
+      });
+    });
 
     // ---------- Payment method ----------
     payCOD.addEventListener('click', () => selectMethod('COD'));
@@ -705,9 +819,10 @@
     }
 
     function setLoading(on, text) {
+      isLoading = on;
       submitBtn.disabled = on;
       submitBtn.classList.toggle('loading', on);
-      submitBtnText.textContent = on ? (text || 'Please wait…') : (selectedMethod === 'ONLINE' ? '💳 Pay Securely' : '🛒 Confirm Order');
+      submitBtnText.textContent = on ? (text || 'Please wait…') : btnLabel();
     }
     window.addEventListener('pageshow', () => setLoading(false));
 

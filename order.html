@@ -725,37 +725,94 @@
     }
 
     // ---------- Pincode ----------
+    let manualLocation = false;
+
     function setPinStatus(type, text) {
       const s = $('pincodeStatus');
       s.className = 'pincode-status show ' + type;
       s.querySelector('.pincode-spinner').style.display = type === 'loading' ? '' : 'none';
       $('pincodeStatusText').textContent = text;
     }
+
+    function fetchWithTimeout(url, ms) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    }
+
+    async function pincodeFromPostalApi(pin) {
+      const r = await fetchWithTimeout('https://api.postalpincode.in/pincode/' + pin, 8000);
+      if (!r.ok) throw new Error('bad status');
+      const d = await r.json();
+      const po = d && d[0] && d[0].Status === 'Success' && d[0].PostOffice && d[0].PostOffice[0];
+      if (!po) throw new Error('not found');
+      return { city: po.District || po.Block || '', state: po.State || '' };
+    }
+
+    async function pincodeFromZippo(pin) {
+      const r = await fetchWithTimeout('https://api.zippopotam.us/in/' + pin, 8000);
+      if (!r.ok) throw new Error('bad status');
+      const d = await r.json();
+      const p = d && d.places && d.places[0];
+      if (!p) throw new Error('not found');
+      return { city: p['place name'] || '', state: p.state || '' };
+    }
+
+    function setLocationEditable(on) {
+      manualLocation = on;
+      $('city').readOnly = !on;
+      $('state').readOnly = !on;
+      $('city').placeholder = on ? 'Type your city' : 'Auto-detected from pincode';
+      $('state').placeholder = on ? 'Type your state' : 'Auto-detected from pincode';
+    }
+
+    function applyManualLocation() {
+      if (!manualLocation) return;
+      const pin = $('pincode').value;
+      const city = $('city').value.trim();
+      const state = $('state').value.trim();
+      pincodeConfirmed = pin.length === 6 && city.length > 1 && state.length > 1;
+      isNearZone = /^(goa|karnataka)$/i.test(state);
+      if (pincodeConfirmed) setPinStatus('found', city + ', ' + state);
+      updateOrderTotal();
+    }
+    $('city').addEventListener('input', applyManualLocation);
+    $('state').addEventListener('input', applyManualLocation);
+
     async function lookupPincode(pin) {
       const mine = ++lookupToken;
       setPinStatus('loading', 'Detecting location…');
-      try {
-        const r = await fetch('https://api.postalpincode.in/pincode/' + pin);
-        const d = await r.json();
+      let result = null;
+      const attempts = [pincodeFromPostalApi, pincodeFromZippo, pincodeFromPostalApi];
+      for (let i = 0; i < attempts.length; i++) {
+        try {
+          result = await attempts[i](pin);
+          if (result && result.state) break;
+        } catch (e) { result = null; }
         if (mine !== lookupToken) return;
-        const po = d && d[0] && d[0].Status === 'Success' && d[0].PostOffice && d[0].PostOffice[0];
-        if (!po) throw new Error('not found');
-        $('city').value = po.District || po.Block || '';
-        $('state').value = po.State || '';
-        isNearZone = /^(goa|karnataka)$/i.test($('state').value.trim());
+      }
+      if (mine !== lookupToken) return;
+
+      if (result && result.state) {
+        setLocationEditable(false);
+        $('city').value = result.city;
+        $('state').value = result.state;
+        isNearZone = /^(goa|karnataka)$/i.test(result.state.trim());
         pincodeConfirmed = true;
-        setPinStatus('found', $('city').value + ', ' + $('state').value);
-      } catch (e) {
-        if (mine !== lookupToken) return;
+        setPinStatus('found', result.city + ', ' + result.state);
+      } else {
         pincodeConfirmed = false;
-        setPinStatus('error', 'Could not verify this pincode. Please check it.');
+        setLocationEditable(true);
+        setPinStatus('error', 'Could not auto-detect. Please type your city and state below.');
       }
       updateOrderTotal();
     }
+
     $('pincode').addEventListener('input', () => {
       const el = $('pincode');
       el.value = el.value.replace(/\D/g, '').slice(0, 6);
       pincodeConfirmed = false;
+      setLocationEditable(false);
       $('city').value = '';
       $('state').value = '';
       updateOrderTotal();

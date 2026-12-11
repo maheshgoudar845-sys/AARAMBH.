@@ -31,7 +31,7 @@
     .summary-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
     .summary-heading h2{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
 
-    /* ---- Reward progress bar ---- */
+    /* ---- Reward progress bars (3-tee discount and free delivery) ---- */
     .reward{background:rgba(var(--accent2-rgb),0.05);border:1px solid rgba(var(--accent2-rgb),0.2);border-radius:16px;padding:14px 16px 16px;margin-bottom:14px;display:none;}
     .reward.show{display:block;}
     .reward-msg{font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.3px;color:var(--accent2);text-align:center;margin-bottom:12px;}
@@ -175,6 +175,14 @@
             <div class="reward-track-row">
               <div class="reward-track"><div class="reward-fill" id="rewardFill"></div></div>
               <div class="reward-goal" id="rewardGoal"><span class="ico">🎁</span><span>8% OFF</span></div>
+            </div>
+          </div>
+
+          <div class="reward" id="shipReward">
+            <div class="reward-msg" id="shipMsg"></div>
+            <div class="reward-track-row">
+              <div class="reward-track"><div class="reward-fill" id="shipFill"></div></div>
+              <div class="reward-goal" id="shipGoal"><span class="ico">🚚</span><span>FREE</span></div>
             </div>
           </div>
 
@@ -359,6 +367,10 @@
     const SHOP_INSTAGRAM = 'aarambh.official';
     const SHOP_PHONE = '9405074832';
     const LOGO_URL = 'https://maheshgoudar845-sys.github.io/AARAMBH/logo.webp';
+
+    // FREE DELIVERY: orders of this amount or more (after discounts) get free delivery.
+    // Keep this number the same as FREE_DELIVERY_MIN in server.js.
+    const FREE_DELIVERY_MIN = 999;
 
     // EmailJS (customer bill emails only). The template body must be exactly: {{{bill_html}}}
     // The owner is NOT emailed. New orders show up as a bell alert on admin.html.
@@ -657,8 +669,12 @@
         }
       }
 
-      const delivery = pincodeConfirmed ? (isNearZone ? 30 : 50) : 0;
-      return { subtotal, discount, delivery, total: subtotal - discount + delivery, coupon, bundleQty, sale };
+      // Free delivery when the amount after discounts reaches FREE_DELIVERY_MIN (same rule as the server)
+      const payable = subtotal - discount;
+      const freeDelivery = payable >= FREE_DELIVERY_MIN;
+      let delivery = pincodeConfirmed ? (isNearZone ? 30 : 50) : 0;
+      if (freeDelivery) delivery = 0;
+      return { subtotal, discount, delivery, total: subtotal - discount + delivery, coupon, bundleQty, sale, payable, freeDelivery };
     }
 
     function refreshCouponStatus() {
@@ -679,11 +695,14 @@
       }
     }
 
-    // Progress bar toward the automatic 3-tee discount (uses the same rule as the server)
+    // Progress bars: the automatic 3-tee discount, and free delivery (same rules as the server)
     function updateReward(p) {
       const box = $('reward');
-      if (!orderItems.length) { box.classList.remove('show'); return; }
+      const shipBox = $('shipReward');
+      if (!orderItems.length) { box.classList.remove('show'); shipBox.classList.remove('show'); return; }
       box.classList.add('show');
+      shipBox.classList.add('show');
+
       const need = 3 - p.bundleQty;
       const msg = $('rewardMsg');
       const goal = $('rewardGoal');
@@ -703,6 +722,20 @@
           : 'Add ' + need + ' more oversized or printed tee' + (need > 1 ? 's' : '') + ' to unlock 8% off';
         goal.classList.remove('done');
       }
+
+      const shipMsg = $('shipMsg');
+      const shipGoal = $('shipGoal');
+      const left = FREE_DELIVERY_MIN - p.payable;
+      $('shipFill').style.width = Math.max(0, Math.min(100, Math.round((p.payable / FREE_DELIVERY_MIN) * 100))) + '%';
+      if (left <= 0) {
+        shipMsg.className = 'reward-msg done';
+        shipMsg.textContent = '🚚 You unlocked free delivery';
+        shipGoal.classList.add('done');
+      } else {
+        shipMsg.className = 'reward-msg';
+        shipMsg.textContent = 'Add ₹' + left + ' more to get free delivery';
+        shipGoal.classList.remove('done');
+      }
     }
 
     function updateOrderTotal() {
@@ -712,12 +745,14 @@
       $('discountRow').style.display = p.discount ? '' : 'none';
       $('discountLabel').textContent = p.sale ? 'Black Friday 15% off' : 'Discount';
       $('discountValue').textContent = '−₹' + p.discount;
-      $('deliveryChargeValue').textContent = '₹' + p.delivery;
+      $('deliveryChargeValue').textContent = (orderItems.length && p.freeDelivery) ? 'FREE' : '₹' + p.delivery;
       $('deliveryZoneValue').innerHTML = pincodeConfirmed
         ? esc($('state').value) + '<span class="delivery-zone-tag ' + (isNearZone ? 'near' : 'far') + '">' + (isNearZone ? 'Nearby' : 'Standard') + '</span>'
         : 'Enter pincode to calculate';
       $('orderTotalValue').textContent = orderItems.length && pincodeConfirmed ? '₹' + p.total : 'Enter pincode above';
-      $('barTotal').textContent = !orderItems.length ? '—' : (pincodeConfirmed ? '₹' + p.total : '₹' + (p.subtotal - p.discount) + ' + delivery');
+      $('barTotal').textContent = !orderItems.length
+        ? '—'
+        : (pincodeConfirmed ? '₹' + p.total : '₹' + (p.subtotal - p.discount) + (p.freeDelivery ? ' + free delivery' : ' + delivery'));
       $('pincodeRequiredNotice').style.display = pincodeConfirmed ? 'none' : 'block';
       if (!isLoading) submitBtnText.textContent = btnLabel();
       updateReward(p);
@@ -959,7 +994,7 @@
             '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
               line('Subtotal', '&#8377;' + esc(d.subtotal)) +
               discountLine +
-              line('Delivery charge', '&#8377;' + esc(d.delivery)) +
+              line('Delivery charge', d.delivery > 0 ? '&#8377;' + esc(d.delivery) : 'Free') +
               line('Total payable', '&#8377;' + esc(d.total), true) +
             '</table>' +
           '</td></tr>' +

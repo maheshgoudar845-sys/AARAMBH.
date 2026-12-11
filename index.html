@@ -1208,5 +1208,135 @@ startReviewAutoplay();
 })();
 </script>
 <!-- AARAMBH POLICY BLOCK END -->
+<!-- AARAMBH WELCOME POPUP START -->
+<style>
+.wp-backdrop{position:fixed;inset:0;z-index:9990;background:rgba(4,4,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.wp-backdrop.show{opacity:1;pointer-events:auto}
+.wp-card{position:relative;width:min(440px,100%);background:linear-gradient(145deg,#13131f,#0f0f1a);border:1px solid rgba(169,14,2,.4);border-radius:26px;padding:44px 32px 32px;text-align:center;box-shadow:0 40px 110px rgba(0,0,0,.75);transform:translateY(24px) scale(.96);transition:transform .35s ease;overflow:hidden}
+.wp-backdrop.show .wp-card{transform:translateY(0) scale(1)}
+.wp-card::before{content:'';position:absolute;width:380px;height:380px;background:radial-gradient(circle,rgba(169,14,2,.28) 0%,transparent 70%);top:-190px;left:50%;transform:translateX(-50%);pointer-events:none}
+.wp-card>*{position:relative}
+.wp-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:#f0f0f0;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.wp-close:hover{background:rgba(169,14,2,.6)}
+.wp-kicker{display:inline-block;font:700 11px 'Syne',sans-serif;letter-spacing:3px;text-transform:uppercase;color:#FFFACD;background:rgba(169,14,2,.18);border:1px solid rgba(169,14,2,.45);padding:7px 16px;border-radius:100px;margin-bottom:18px}
+.wp-title{font:400 clamp(44px,12vw,58px)/.95 'Bebas Neue',sans-serif;letter-spacing:1.5px;color:#fff;margin-bottom:12px}
+.wp-title span{background:linear-gradient(135deg,#A90E02,#FFFACD);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.wp-text{color:#9a9aa6;font-size:14px;line-height:1.7;margin-bottom:22px}
+.wp-code{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px dashed rgba(255,250,205,.5);border-radius:14px;padding:10px 10px 10px 18px;margin-bottom:18px;background:rgba(255,255,255,.03)}
+.wp-code strong{font:400 28px 'Bebas Neue',sans-serif;letter-spacing:3px;color:#FFFACD}
+.wp-copy{border:0;border-radius:999px;background:#A90E02;color:#FFFACD;font:800 11px 'Syne',sans-serif;letter-spacing:1.4px;text-transform:uppercase;padding:11px 18px;cursor:pointer;white-space:nowrap}
+.wp-copy:hover{background:#8a0b02}
+.wp-shop{display:block;text-decoration:none;text-align:center;border-radius:999px;background:#A90E02;color:#FFFACD;font:800 12px 'Syne',sans-serif;letter-spacing:1.8px;text-transform:uppercase;padding:16px 20px;box-shadow:0 12px 36px rgba(169,14,2,.4);transition:transform .25s,background .25s}
+.wp-shop:hover{background:#8a0b02;transform:translateY(-2px)}
+.wp-skip{display:inline-block;margin-top:16px;background:none;border:0;color:#9a9aa6;font:600 11px 'Syne',sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;text-decoration:underline}
+.wp-note{color:#9a9aa6;font-size:11px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.wp-backdrop,.wp-card{transition-duration:.01ms!important}}
+</style>
+<script>
+(function () {
+  try {
+    var KEY = 'aarambhWelcomeSeen';
+    var COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+    var CODE = 'FIRSTDROP10';
+
+    function seenRecently() {
+      try {
+        var t = localStorage.getItem(KEY);
+        return !!t && (Date.now() - Number(t)) < COOLDOWN_MS;
+      } catch (e) { return false; }
+    }
+    function markSeen() {
+      try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+    }
+    if (seenRecently()) return;
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'wp-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'wpTitle');
+    backdrop.innerHTML =
+      '<div class="wp-card">' +
+        '<button type="button" class="wp-close" id="wpClose" aria-label="Close">&times;</button>' +
+        '<span class="wp-kicker">Welcome to AARAMBH</span>' +
+        '<h2 class="wp-title" id="wpTitle">10% OFF YOUR <span>FIRST ORDER</span></h2>' +
+        '<p class="wp-text">Your first AARAMBH piece just got better. Use this code at checkout.</p>' +
+        '<div class="wp-code"><strong id="wpCodeText">' + CODE + '</strong>' +
+        '<button type="button" class="wp-copy" id="wpCopy">Copy code</button></div>' +
+        '<a href="#collections" class="wp-shop" id="wpShop">Shop Now &rarr;</a>' +
+        '<button type="button" class="wp-skip" id="wpSkip">No thanks</button>' +
+        '<p class="wp-note">Valid on your first order. Cash on delivery and UPI available.</p>' +
+      '</div>';
+    document.body.appendChild(backdrop);
+
+    var closeBtn = document.getElementById('wpClose');
+    var copyBtn = document.getElementById('wpCopy');
+    var shopBtn = document.getElementById('wpShop');
+    var skipBtn = document.getElementById('wpSkip');
+    var opened = false;
+    var lastFocus = null;
+
+    function openPopup() {
+      if (opened) return;
+      var menu = document.getElementById('mobileMenu');
+      if (menu && menu.classList.contains('open')) { setTimeout(openPopup, 5000); return; }
+      opened = true;
+      markSeen();
+      lastFocus = document.activeElement;
+      backdrop.classList.add('show');
+      document.body.style.overflow = 'hidden';
+      setTimeout(function () { closeBtn.focus(); }, 50);
+    }
+    function closePopup() {
+      backdrop.classList.remove('show');
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    }
+
+    closeBtn.addEventListener('click', closePopup);
+    skipBtn.addEventListener('click', closePopup);
+    shopBtn.addEventListener('click', closePopup);
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closePopup(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && backdrop.classList.contains('show')) closePopup();
+    });
+
+    copyBtn.addEventListener('click', function () {
+      function done() {
+        copyBtn.textContent = 'Copied \u2713';
+        setTimeout(function () { copyBtn.textContent = 'Copy code'; }, 2000);
+      }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = CODE;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(CODE).then(done, fallback);
+      } else { fallback(); }
+    });
+
+    /* Opens after 8 seconds on the page */
+    setTimeout(openPopup, 8000);
+
+    /* Desktop only: opens when the mouse leaves through the top of the window (after 3 seconds) */
+    var armed = false;
+    setTimeout(function () { armed = true; }, 3000);
+    if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      document.addEventListener('mouseout', function (e) {
+        if (armed && !e.relatedTarget && e.clientY <= 0) openPopup();
+      });
+    }
+  } catch (e) { console.error('AARAMBH welcome popup:', e); }
+})();
+</script>
+<!-- AARAMBH WELCOME POPUP END -->
 </body>
 </html>

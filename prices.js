@@ -43,7 +43,8 @@
       }
     },
     /* Raglan tees are priced by design. Short name, full name and the
-       original file spelling are all listed so every page finds the price. */
+       original file spelling are all listed so every page finds the price.
+       These are sold on fullsleeves.html (and raglan.html). */
     raglan: {
       base: 699,
       designs: {
@@ -59,6 +60,19 @@
         'Adernaline Raglan': 649,
         'Adrenaline': 649
       }
+    },
+    /* Waffle knit full sleeves (fullsleeves.html, type "Waffle Knit Tee").
+       Priced by design, the same price for every colour of that design.
+       NOTE: these are the prices currently shown on fullsleeves.html. */
+    waffle: {
+      base: 749,
+      designs: {
+        'Mentality': 749,
+        'Dragonfly': 799,
+        'Botanical Waffle': 749,
+        'Botanical': 749
+      },
+      designColors: { /* 'Mentality|White': 769 */ }
     },
     hoodie: {
       base: 599,
@@ -160,10 +174,12 @@
   }
 
   /* "Printed Hoodie" contains the word hoodie, so printed hoodies land in the hoodie group.
-     "Printed Raglan Tee" contains the word printed, so raglan is checked BEFORE printed. */
+     "Printed Raglan Tee" contains the word printed, so raglan is checked BEFORE printed.
+     "Waffle Knit Tee" is checked right after raglan so it never falls through to another group. */
   function groupOf(type) {
     var t = String(type || '').toLowerCase();
     if (t.indexOf('raglan') > -1) return 'raglan';
+    if (t.indexOf('waffle') > -1) return 'waffle';
     if (t.indexOf('crop') > -1) return 'crop';
     if (t.indexOf('polo') > -1) return 'polo';
     if (t.indexOf('hoodie') > -1) return 'hoodie';
@@ -190,7 +206,10 @@
     polo: get('Polo', 'Polo T-Shirt', 'White'),
     oversized_royal_blue: get('Oversized', 'Royal Blue Oversized Tee', 'Royal Blue'),
     shirt_red_boxy: get('Boxy Shirt', 'Red Boxy Shirt', 'Red'),
-    crop_self_love: get('Printed Crop Top', 'Self Love', 'Black')
+    crop_self_love: get('Printed Crop Top', 'Self Love', 'Black'),
+    waffle_mentality: get('Waffle Knit Tee', 'Mentality', 'Black'),
+    waffle_dragonfly: get('Waffle Knit Tee', 'Dragonfly', 'White'),
+    waffle_botanical: get('Waffle Knit Tee', 'Botanical Waffle', 'Terracotta')
   };
   window.PRICES = PRICES;
   window.formatPrice = function (key) { return '\u20B9' + PRICES[key]; };
@@ -245,6 +264,7 @@
     });
 
     var page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '').toLowerCase();
+    /* fullsleeves.html builds its own cards from its PRODUCTS list, so it is not listed here. */
     var TYPES = { polo: 'Polo', oversized: 'Oversized', shirt: 'Boxy Shirt', hoodie: 'Hoodie', croptop: 'Printed Crop Top', printed: 'Printed T-Shirt' };
     var type = TYPES[page];
     if (!type) return;

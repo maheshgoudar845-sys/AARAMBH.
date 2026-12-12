@@ -181,6 +181,7 @@
 
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;}}
 </style>
+<script src="prices.js"></script>
 <script src="size-advisor.js"></script>
 </head>
 <body>
@@ -348,6 +349,7 @@
   function altCandidates(src){
     const out = [];
     const add = c => { if(c && c !== src && !out.includes(c)) out.push(c); };
+    add(src.replace(/_|%20/g, ' '));
     const strip = s => s.replace(/\.(png|jpe?g|webp)$/i, '');
     (ALT_IMG[src] || []).forEach(add);
     const bases = [strip(src)];
@@ -391,6 +393,7 @@
   const isPrintedHoodie = typeKey === 'printed hoodie';
   /* Raglan tees (type "Printed Raglan Tee" from raglan.html) have their own specs and size chart */
   const isRaglan = typeKey.includes('raglan');
+  const isWaffle = typeKey.includes('waffle');
   const isPrinted = typeKey.includes('printed') && !isCrop && !isPrintedHoodie && !isRaglan;
   const isRegular = isPrinted && typeKey.includes('regular');
   const isOversized = typeKey === 'oversized';
@@ -398,17 +401,17 @@
   const isShirt = typeKey === 'boxy shirt';
   const isHoodie = typeKey === 'hoodie' || isPrintedHoodie;
   /* Raglan prices (same as prices.js and server.js) */
-  const RAGLAN_PRICES = {'Gods Plan Raglan':699, 'Chaos Raglan':699, 'Adrenaline Raglan':649};
+  const RAGLAN_PRICES = {'Gods Plan Raglan':699, 'Chaos Raglan':699, 'Adrenaline Raglan':649, 'Cross Dragon Raglan':689, 'Cross Dragon White Raglan':699};
   if(isRaglan && RAGLAN_PRICES[productData.product] != null) productData.price = RAGLAN_PRICES[productData.product];
   /* Printed hoodies carry a design name (Born to Fly, Dr Doom, Lost in Space, Unleash Greatness) */
   const hoodieDesign = isPrintedHoodie ? (qs.get('design') || productData.product.replace(/\s*Hoodie$/i, '')) : '';
   const hoodieName = color => isPrintedHoodie ? `${hoodieDesign} Hoodie` : `${color} Hoodie`;
   /* Printed tees are oversized unless the type says "regular" (the regular-fit printed series). Crop tops are cropped fit. Boxy shirts are boxy fit. Hoodies are relaxed fit. Raglan tees are raglan fit. */
-  let selectedFit = isRaglan ? 'Raglan' : isHoodie ? 'Relaxed' : isShirt ? 'Boxy' : isCrop ? 'Cropped' : (isPrinted ? (isRegular ? 'Regular' : 'Oversized') : (isOversized ? 'Oversized' : 'Regular'));
+  let selectedFit = isWaffle ? 'Oversized' : isRaglan ? 'Raglan' : isHoodie ? 'Relaxed' : isShirt ? 'Boxy' : isCrop ? 'Cropped' : (isPrinted ? (isRegular ? 'Regular' : 'Oversized') : (isOversized ? 'Oversized' : 'Regular'));
   let selectedColor = productData.color;
   let selectedImages = [productData.image, productData.image2].filter(Boolean);
 
-  const colorHex = {'Black':'#111111','White':'#f5f3ee','Off White':'#e6dfcc','Red':'#b51f2e','Blue':'#74b9ff','Royal Blue':'#2748a8','Aqua/Sky Blue':'#74d6e8','Army Green':'#596b3d','Lavender':'#b9a3db','Pink':'#ef9db5','Baby Pink':'#F4B6C8','Yellow':'#FFD21F','Beige':'#d9c3a5','Cream':'#fff1cf','Grayish Green':'#7d8c7a','Navy Blue':'#000080','Navy':'#000080','Maroon':'#741320','Gray':'#9DA1A2','Grey':'#9DA1A2','Charcoal':'#36454F','Acid Wash':'#8f9aa3','Default':'#777777'};
+  const colorHex = {'Black':'#111111','White':'#f5f3ee','Off White':'#e6dfcc','Red':'#b51f2e','Blue':'#74b9ff','Royal Blue':'#2748a8','Aqua/Sky Blue':'#74d6e8','Army Green':'#596b3d','Lavender':'#b9a3db','Pink':'#ef9db5','Baby Pink':'#F4B6C8','Yellow':'#FFD21F','Beige':'#d9c3a5','Cream':'#fff1cf','Grayish Green':'#7d8c7a','Navy Blue':'#000080','Navy':'#000080','Maroon':'#741320','Gray':'#9DA1A2','Grey':'#9DA1A2','Charcoal':'#36454F','Acid Wash':'#8f9aa3','Terracotta':'#b5603f','Default':'#777777'};
 
   /* Filenames below match what oversized.html / polo.html actually display.
      The fallback above also tries the other extension automatically. */
@@ -473,10 +476,14 @@
   const printedVariants = {
     /* Raglan tees: one colourway per design. File names are the same as in raglan.html. */
     'Gods Plan Raglan': [{color:'Default',image:'Gods Plan Raglan-front.jpeg',image2:'Gods Plan Raglan-back.jpeg'}],
-    'Cross dragon White Raglan': [{color:'Default',image:'Cross Dragon white Raglan-front.jpeg',image2:'Gods Plan Raglan-back.jpeg'}],
+    'Cross Dragon White Raglan': [{color:'Default',image:'Cross_Dragon_White_Raglan-front.jpeg',image2:'Gods Plan Raglan-back.jpeg'}],
     'Chaos Raglan': [{color:'Default',image:'Chaos Raglan front.jpeg',image2:'Chaos Raglan back.jpeg'}],
     'Adrenaline Raglan': [{color:'Default',image:'Adernaline Raglan -front.jpeg',image2:'Adernaline Raglan -back.jpeg'}],
-    'Cross Dragon Raglan': [{color:'Default',image:'Cross Dragon Raglan-front.jpeg',image2:'Cross Dragon Raglan-back.jpeg'}],
+    'Cross Dragon Raglan': [{color:'Default',image:'Cross_Dragon_Raglan-front.jpeg',image2:'Cross_Dragon_Raglan-back.jpeg'}],
+    /* Waffle knit full sleeves */
+    'Mentality': [{color:'Black',image:'Mentality_Black-front.jpeg',image2:'Mentality_Black-back.jpeg'},{color:'White',image:'Mentality_White-front.jpeg',image2:'Mentality_White-back.jpeg'}],
+    'Dragonfly': [{color:'White',image:'Dragon_Fly-front.jpeg',image2:'Dragon_Fly-back.jpeg'}],
+    'Botanical Waffle': [{color:'Terracotta',image:'Botanical_Waffle-front.jpeg',image2:'Botanical_Waffle-back.jpeg'}],
     'Confidence': [{color:'Off White',image:'confidence-front-off-white.png',image2:'confidence-back-off-white.png'},{color:'Black',image:'Confidence-black-front.png',image2:'Confidence-black-back.png'}],
     'Unseen': [{color:'White',image:'un_white_f.png',image2:'un_white_b.png'},{color:'Royal Blue',image:'un_blue_f.png',image2:'un_blue_b.png'},{color:'Black',image:'un_black_f.png',image2:'un_black_b.png'}],
     'Veiled Bloom': [{color:'Royal Blue',image:'veiled_blue_f.png',image2:'veiled_blue_b.png'},{color:'Black',image:'veiled_black_f.png',image2:'veiled_black_b.png'}],
@@ -515,7 +522,7 @@
     'Self Love': [{color:'Black',image:'Self Love Black Crop Top-front.jpeg',image2:'Self Love Black Crop Top-back.jpeg'},{color:'Red',image:'Self Love Red Crop Top-front.jpeg',image2:'Self Love Red Crop Top-back.jpeg'}],
     'Bloom and Shine': [{color:'Black',image:'Bloom Black Crop Top-front.jpeg',image2:'Bloom Black Crop Top-back.jpeg'},{color:'Baby Pink',image:'Bloom baby pink Crop Top-front.jpeg',image2:'Bloom baby pink Crop Top-back.jpeg'},{color:'Red',image:'Bloom Red Crop Top-front.jpeg',image2:'Bloom Red Crop Top-back.jpeg'}],
     'Glorious Butterfly': [{color:'White',image:'Glorious Butterfly White Crop Top-front.jpeg',image2:'Glorious Butterfly White Crop Top-back.jpeg'},{color:'Black',image:'Glorious Butterfly Black Crop Top-front.jpeg',image2:'Glorious Butterfly Black Crop Top-back.jpeg'},{color:'Yellow',image:'Glorious Butterfly Yellow Crop Top-front.jpeg',image2:'Glorious Butterfly Yellow Crop Top-back.jpeg'}],
-    'Stay Cool': [{color:'Black',image:'Stay Cool Black Crop Top-front.jpeg',image2:'Bloom Black Crop Top-back.jpeg'},{color:'Baby Pink',image:'Stay Cool Pink Crop Top-front.jpeg',image2:'Bloom Pink Crop Top-front.jpeg'},{color:'Red',image:'Stay Cool Red Crop Top-front.jpeg',image2:'Self Love Red Crop Top-back.jpeg'}],
+    'Stay Cool': [{color:'Black',image:'Stay Cool Black Crop Top-front.jpeg',image2:'Bloom Black Crop Top-back.jpeg'},{color:'Baby Pink',image:'Stay Cool Pink Crop Top-front.jpeg',image2:'Bloom baby pink Crop Top-back.jpeg'},{color:'Red',image:'Stay Cool Red Crop Top-front.jpeg',image2:'Self Love Red Crop Top-back.jpeg'}],
     'Vintage': [{color:'White',image:'Vintage White Crop Top-front.jpeg',image2:'Glorious Butterfly White Crop Top-back.jpeg'},{color:'Red',image:'Vintage Red Crop Top-front.jpeg',image2:'Self Love Red Crop Top-back.jpeg'},{color:'Black',image:'Vintage Black Crop Top-front.jpeg',image2:'Self Love Black Crop Top-back.jpeg'}]
   };
   const toList = obj => Object.keys(obj).map(color => ({color, ...obj[color]}));
@@ -537,7 +544,8 @@
   /* Fill in the real fabric details for the regular fit printed tees here */
   const REGULAR_SPECS = {material:'Pure Cotton', gsm:'180 GSM'};
   function currentSpecs(){
-    if(isRaglan) return {material:'100% Cotton — French Terry',gsm:'240 GSM',fit:'Raglan Fit',description:'Printed raglan tee in 240 GSM, 100% cotton French terry with contrast sleeves and a bold front and back print.'};
+    if(isWaffle) return {material:'Waffle Knit',gsm:'—',fit:'Oversized Fit',description:'Textured waffle knit full sleeve tee with an oversized fit.'};
+    if(isRaglan) return {material:'100% Cotton — French Terry',gsm:'240 GSM',fit:'Raglan Fit',description:'Printed raglan tee in 240 GSM, 100% cotton French terry with contrast sleeves and ' + (/cross dragon/i.test(productData.product) ? 'a front print with a clean back.' : 'a bold front and back print.')};
     if(isRegular) return {material:REGULAR_SPECS.material,gsm:REGULAR_SPECS.gsm,fit:'Regular Fit',description:'Printed regular-fit T-shirt with a front print and a plain back.'};
     if(isShirt) return {material:'Premium Fabric',gsm:'160 GSM',fit:'Boxy Fit',description:'Premium boxy-fit shirt with a relaxed, structured drape.'};
     if(isCrop) return {material:'95% Cotton, 5% Lycra',gsm:'220 GSM',fit:'Cropped Fit',description:'Printed stretch-cotton crop top with a soft, comfortable cropped fit.'};
@@ -550,7 +558,8 @@
   }
   function updateSizeChart(){
     const img = $('sizeChartImage'), cap = $('chartCaption');
-    if(isRaglan){ img.src='raglanSizeChart.jpeg'; cap.textContent='Raglan T-shirt size chart'; }
+    if(isWaffle){ img.src='BWwaffleSizeChart.webp'; cap.textContent='Waffle full sleeve size chart'; }
+    else if(isRaglan){ img.src='raglanSizeChart.jpeg'; cap.textContent='Raglan T-shirt size chart'; }
     else if(isCrop){ img.src='CropTopSizeChart.jpeg'; cap.textContent='Crop top size chart'; }
     else if(isShirt){ img.src='ShirtSizeChart.jpeg'; cap.textContent='Boxy fit shirt size chart'; }
     else if(isPolo){ img.src='polo_size_chart.png'; cap.textContent='Polo T-shirt size chart'; }
@@ -565,7 +574,7 @@
     $('materialDetail').textContent = s.material;
     $('gsmDetail').textContent = s.gsm;
     $('fitDetail').textContent = s.fit;
-    $('productCategory').textContent = isRaglan ? 'Printed Raglan T-Shirt' : isShirt ? 'Boxy Shirt' : isCrop ? 'Printed Crop Top' : isPrintedHoodie ? 'Printed Hoodie' : isHoodie ? 'Hoodie' : (isPrinted ? `Printed ${selectedFit} T-Shirt` : `${productData.type} Collection`);
+    $('productCategory').textContent = isWaffle ? 'Waffle Knit Full Sleeve' : isRaglan ? 'Printed Raglan T-Shirt' : isShirt ? 'Boxy Shirt' : isCrop ? 'Printed Crop Top' : isPrintedHoodie ? 'Printed Hoodie' : isHoodie ? 'Hoodie' : (isPrinted ? `Printed ${selectedFit} T-Shirt` : `${productData.type} Collection`);
     const xsBtn = document.querySelector('.size-btn[data-size="XS"]');
     const xxlBtn = document.querySelector('.size-btn[data-size="2XL"]');
     if(isCrop){
@@ -756,6 +765,11 @@
     {"product":"Gods Plan Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Gods Plan Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"raglan.html"},
     {"product":"Chaos Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Chaos Raglan front.jpeg","image2":"Chaos Raglan back.jpeg","categoryPage":"raglan.html"},
     {"product":"Adrenaline Raglan","type":"Printed Raglan Tee","color":"Default","price":"649","image":"Adernaline Raglan -front.jpeg","image2":"Adernaline Raglan -back.jpeg","categoryPage":"raglan.html"},
+    {"product":"Cross Dragon Raglan","type":"Printed Raglan Tee","color":"Default","price":"689","image":"Cross_Dragon_Raglan-front.jpeg","image2":"Cross_Dragon_Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Cross Dragon White Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Cross_Dragon_White_Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Mentality","type":"Waffle Knit Tee","color":"Black","price":"749","image":"Mentality_Black-front.jpeg","image2":"Mentality_Black-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Dragonfly","type":"Waffle Knit Tee","color":"White","price":"799","image":"Dragon_Fly-front.jpeg","image2":"Dragon_Fly-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Botanical Waffle","type":"Waffle Knit Tee","color":"Terracotta","price":"749","image":"Botanical_Waffle-front.jpeg","image2":"Botanical_Waffle-back.jpeg","categoryPage":"fullsleeves.html"},
      /* Printed hoodies (file names match hoodie.html) */
     {"product":"Born to Fly Hoodie","design":"Born to Fly","type":"Printed Hoodie","color":"White","price":"799","image":"Born to fly white front.png","image2":"Born to fly white back.png","categoryPage":"hoodie.html"},
     {"product":"Dr Doom Hoodie","design":"Dr Doom","type":"Printed Hoodie","color":"Black","price":"799","image":"Dr Doom Front.png","image2":"Dr Doom Back.png","categoryPage":"hoodie.html"},
@@ -808,6 +822,12 @@
     {"product":"Stay Cool","type":"Printed Crop Top","color":"Black","price":"439","image":"Stay Cool Black Crop Top-front.jpeg","image2":"Stay Cool Black Crop Top-back.jpeg","categoryPage":"croptop.html"},
     {"product":"Vintage","type":"Printed Crop Top","color":"White","price":"449","image":"Vintage White Crop Top-front.jpeg","image2":"Vintage White Crop Top-back.jpeg","categoryPage":"croptop.html"}
   ];
+
+  /* prices.js has the final say on every price */
+  productCatalog.forEach(i => {
+    const v = window.AARAMBH_PRICES && window.AARAMBH_PRICES.get(i.type, i.product, i.color);
+    if(v != null) i.price = String(v);
+  });
 
   /* Crop tops stay out of search and "You may also like" until their launch time */
   const visibleCatalog = productCatalog.filter(i => cropLive || !/crop/i.test(i.type));
@@ -897,7 +917,7 @@
       {name:'Polos', href:'polo.html', note:'Collar tees', keys:'polo polos collar'},
       {name:'Oversized', href:'oversized.html', note:'Plain drop-shoulder tees', keys:'oversized plain drop shoulder'},
       {name:'Printed', href:'printed.html', note:'Graphic, anime and regular fit tees', keys:'printed graphic anime regular tee tees'},
-      {name:'Raglan', href:'raglan.html', note:'Contrast sleeve printed tees', keys:'raglan contrast sleeve sleeves printed tee tees'},
+      {name:'Full Sleeves', href:'fullsleeves.html', note:'Waffle knit and raglan tees', keys:'full sleeve sleeves waffle knit raglan contrast sleeve sleeves printed tee tees'},
       {name:'Hoodies', href:'hoodie.html', note:'Plain and printed heavy-weight hoodies', keys:'hoodie hoodies printed'},
       {name:'Shirts', href:'shirt.html', note:'Boxy-fit shirts', keys:'shirt shirts boxy'}
     ];
@@ -909,7 +929,7 @@
       return byQuery || v.find(x => x.color.toLowerCase() === item.color.toLowerCase()) || v[0];
     }
     const hrefFor = (item, tokens) => { const f = pick(item, tokens); return 'product.html?' + new URLSearchParams({...item, color:f.color, image:f.image, image2:f.image2 || f.image}).toString(); };
-    const label = item => { const k = item.type.toLowerCase(); return k.includes('hoodie') ? 'Printed hoodie' : k.includes('crop') ? 'Crop top' : k.includes('raglan') ? 'Raglan tee' : k.includes('regular') ? 'Regular fit tee' : k.includes('printed') ? 'Printed tee' : k === 'oversized' ? 'Oversized tee' : k === 'polo' ? 'Polo' : k === 'boxy shirt' ? 'Boxy shirt' : item.type; };
+    const label = item => { const k = item.type.toLowerCase(); return k.includes('waffle') ? 'Waffle knit tee' : k.includes('hoodie') ? 'Printed hoodie' : k.includes('crop') ? 'Crop top' : k.includes('raglan') ? 'Raglan tee' : k.includes('regular') ? 'Regular fit tee' : k.includes('printed') ? 'Printed tee' : k === 'oversized' ? 'Oversized tee' : k === 'polo' ? 'Polo' : k === 'boxy shirt' ? 'Boxy shirt' : item.type; };
     const items = visibleCatalog.filter(i => !i.type.toLowerCase().includes('hoodie') || i.type.toLowerCase() === 'printed hoodie').map(i => {
       const v = variantsFor(i);
       return {item:i, variants:v, hay:[i.product, i.type, i.categoryPage.replace('.html',''), (/hoodie/i.test(i.type) ? 'hoodie hoodies' : 'tee t-shirt tshirt'), (/crop/i.test(i.type) ? 'ladies women womens girls crop top' : ''), ...(i.type.toLowerCase() === 'oversized' ? [i.color] : v.map(x => x.color))].join(' ').toLowerCase()};
@@ -976,7 +996,8 @@
   var isHoodie2 = type === 'hoodie' || type === 'printed hoodie';
   var isCrop2 = type.indexOf('crop') > -1;
   var isRaglan2 = type.indexOf('raglan') > -1;
-  var isPrinted2 = type.indexOf('printed') > -1 || isCrop2;
+  var isWaffle2 = type.indexOf('waffle') > -1;
+  var isPrinted2 = type.indexOf('printed') > -1 || isCrop2 || isWaffle2;
   var isRegular2 = isPrinted2 && type.indexOf('regular') > -1;
   var isPolo2 = type === 'polo';
   var isShirt2 = type === 'boxy shirt';
@@ -1050,6 +1071,7 @@
     var matTxt = (q('#materialDetail') || {}).textContent || '';
     var gsmTxt = (q('#gsmDetail') || {}).textContent || '';
     var sizeTip =
+      isWaffle2 ? 'This waffle knit tee is cut oversized. Take your usual size for a loose look, or one size down for a closer fit.' :
       isHoodie2 ? 'This hoodie has a relaxed fit. Take your usual size for comfortable layering, or one size up if you want it roomier.' :
       isCrop2 ? 'This is a cropped fit, so the length is shorter than a regular tee. Take your usual size and check the chest and length on the size chart.' :
       isShirt2 ? 'This is a boxy cut with a relaxed, structured drape. Take your usual size and check chest and length on the size chart.' :
@@ -1322,4 +1344,176 @@
 })();
 </script>
 
-<!-- ===== Desktop layout fixes (Try On, Size Advisor) + AI try-on result styles. Keep thIm
+<!-- ===== Desktop layout fixes (Try On, Size Advisor) + AI try-on result styles. Keep this block AFTER the scripts above. ===== -->
+<style>
+  .wrap > .gallery, .wrap > .info { min-width: 0; }
+  .info > * { max-width: 100%; }
+  .tryon-btn, .ex-box, .buy-row, .price-card, .details-grid { width: 100%; box-sizing: border-box; }
+
+  @media (min-width: 861px) { .gallery { top: 120px; } }
+
+  /* Phones and tablets (touch screens), including Chrome's "Desktop site" mode: always one stacked column that fits the screen */
+  .tryon-modal, .sa-sheet { max-width: calc(100vw - 24px); box-sizing: border-box; overflow-x: hidden; }
+  .tryon-overlay, .sa-overlay { overflow-x: hidden; }
+  .tryon-stage { max-width: 100%; }
+  #tryWork > .ai-btn { margin-top: 14px; }
+  #tryWork > .tryon-actions { margin-bottom: 14px; }
+
+
+  @media (min-width: 900px) and (pointer: fine) {
+    /* Try On: wide, two columns (photo left, controls right) */
+    .tryon-modal { max-width: 940px; padding: 24px; }
+    #tryWork:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 24px;
+      align-content: start;
+    }
+    #tryWork > #tryStage { grid-column: 1; grid-row: 1 / span 8; align-self: start; width: min(100%, calc(76vh * var(--ar, .75))); margin: 0; }
+    #tryWork > :not(#tryStage) { grid-column: 2; }
+    .tryon-drop { padding: 70px 24px; }
+
+    /* Size Advisor: wide, two columns */
+    .sa-sheet { max-width: 760px; padding: 26px 28px 20px; }
+    #saS1:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+    #saS1 > .sa-h, #saS1 > .sa-sub, #saS1 > .sa-tabs, #saS1 > .sa-live { grid-column: 1 / -1; }
+    #saS2:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+    #saS2 > .sa-h, #saS2 > .sa-sub { grid-column: 1 / -1; }
+    #saS3:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
+    #saS3 > .sa-title, #saS3 > .sa-ring, #saS3 > .sa-msg { grid-column: 1; }
+    #saS3 > .sa-rows { grid-column: 2; grid-row: 1 / span 3; }
+    #saS3 > .sa-chips, #saS3 > .sa-you, #saS3 > .sa-note { grid-column: 1 / -1; }
+  }
+
+  /* AI try-on result */
+  .ai-btn { width: 100%; height: 50px; margin: 0 0 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; font-family: "Syne", sans-serif; font-weight: 700; font-size: .95rem; letter-spacing: .5px; cursor: pointer; transition: .2s; }
+  .ai-btn:hover { transform: translateY(-2px); }
+  .ai-btn:disabled { opacity: .6; cursor: wait; transform: none; }
+  .ai-status { color: var(--muted); font-size: .84rem; line-height: 1.5; margin: 0 0 10px; }
+  .ai-status.err { color: #ff8a7a; }
+  .ai-result[hidden] { display: none; }
+  .ai-result img { width: 100%; border-radius: 12px; display: block; margin-bottom: 10px; background: #0b0b13; }
+  .ai-result .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ai-result .row button { flex: 1 1 30%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; font-family: "DM Sans", sans-serif; font-weight: 600; font-size: .82rem; }
+  .ai-result .row .primary { background: var(--accent); border-color: var(--accent); font-family: "Syne", sans-serif; font-weight: 700; }
+</style>
+
+<!-- ===== AI "Generate my look" (calls your Render server) ===== -->
+<script>
+(function () {
+  'use strict';
+  /* Your Render server address (the same one order.html uses), with no slash at the end. */
+  var API_BASE = 'https://aarambh-api-plri.onrender.com';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var work = $('tryWork');
+  if (!work || !$('tryPhoto')) return;
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'ai-btn';
+  btn.id = 'aiGen';
+  btn.textContent = 'GENERATE MY LOOK (AI)';
+
+  var status = document.createElement('p');
+  status.className = 'ai-status';
+  status.id = 'aiStatus';
+  status.textContent = 'Creates a realistic photo of you wearing this exact product. Takes about 30 to 90 seconds.';
+
+  var result = document.createElement('div');
+  result.className = 'ai-result';
+  result.id = 'aiResult';
+  result.hidden = true;
+  result.innerHTML = '<img id="aiImg" alt="You wearing AARAMBH">' +
+    '<div class="row"><button type="button" id="aiSave">Save look</button><button type="button" id="aiAgain">Try again</button>' +
+    '<button type="button" class="primary" id="aiCart" style="flex-basis:100%;">ADD TO CART</button></div>';
+
+  work.appendChild(btn);
+  work.appendChild(status);
+  work.appendChild(result);
+
+  function prepPhoto() {
+    var p = $('tryPhoto');
+    var s = Math.min(1, 1024 / Math.max(p.naturalWidth, p.naturalHeight));
+    var c = document.createElement('canvas');
+    c.width = Math.round(p.naturalWidth * s);
+    c.height = Math.round(p.naturalHeight * s);
+    c.getContext('2d').drawImage(p, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.9);
+  }
+
+  var timer = null;
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  btn.addEventListener('click', function () {
+    if (API_BASE.indexOf('http') !== 0) {
+      status.className = 'ai-status err';
+      status.textContent = 'The server address is not set yet.';
+      return;
+    }
+    var front = $('imgFront');
+    var src = front ? (front.currentSrc || front.src) : '';
+    if (!src || src.indexOf('data:') === 0) {
+      status.className = 'ai-status err';
+      status.textContent = 'This product photo is not available yet.';
+      return;
+    }
+    var garmentUrl = new URL(src, location.href).href;
+    var label = ((($('productName') || {}).textContent || '') + ' ' + ((($('fitDetail') || {}).textContent) || '')).trim();
+
+    btn.disabled = true;
+    result.hidden = true;
+    status.className = 'ai-status';
+    var t0 = Date.now();
+    status.textContent = 'Creating your look... 0s';
+    stopTimer();
+    timer = setInterval(function () {
+      status.textContent = 'Creating your look... ' + Math.round((Date.now() - t0) / 1000) + 's (please keep this window open)';
+    }, 1000);
+
+    var ctrl = new AbortController();
+    var kill = setTimeout(function () { ctrl.abort(); }, 200000);
+
+    fetch(API_BASE.replace(/\/$/, '') + '/api/tryon', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photo: prepPhoto(), garmentUrl: garmentUrl, label: label }),
+      signal: ctrl.signal
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d.image) throw new Error(d.error || 'Could not create your look. Please try again.');
+        return d;
+      });
+    }).then(function (d) {
+      $('aiImg').src = d.image;
+      result.hidden = false;
+      status.className = 'ai-status';
+      status.textContent = 'Here is your look. AI previews can differ slightly from the real product, so check the size chart for fit.';
+    }).catch(function (e) {
+      status.className = 'ai-status err';
+      status.textContent = e && e.name === 'AbortError' ? 'It took too long. Please try again.' : (e.message || 'Could not create your look.');
+    }).then(function () {
+      clearTimeout(kill);
+      stopTimer();
+      btn.disabled = false;
+    });
+  });
+
+  $('aiAgain').addEventListener('click', function () { result.hidden = true; btn.click(); });
+  $('aiCart').addEventListener('click', function () { var b = $('tryCart'); if (b) b.click(); });
+  $('aiSave').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = $('aiImg').src;
+    a.download = 'AARAMBH-my-look.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  /* Clear the old result when the customer picks another photo or colour */
+  var f = $('tryFile');
+  if (f) f.addEventListener('change', function () { result.hidden = true; });
+  var sw = $('trySwatches');
+  if (sw) sw.addEventListener('click', function () { result.hidden = true; });
+})();
+</script>
+</body>
+</html>

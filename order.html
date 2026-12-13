@@ -286,6 +286,7 @@
             <div class="delivery-row" id="discountRow" style="display:none;"><span class="label" id="discountLabel">Discount</span><span class="value" id="discountValue" style="color:#9be6b4;">−₹0</span></div>
             <div class="delivery-row"><span class="label">Delivery Zone</span><span class="value" id="deliveryZoneValue">Enter pincode to calculate</span></div>
             <div class="delivery-row"><span class="label">Delivery Charge</span><span class="value" id="deliveryChargeValue">₹0</span></div>
+            <div class="delivery-row" id="codFeeRow" style="display:none;"><span class="label">COD Handling Fee</span><span class="value" id="codFeeValue">₹0</span></div>
             <div class="delivery-row total"><span class="label">Final Payable Amount</span><span class="value" id="orderTotalValue">Enter pincode above</span></div>
           </div>
 
@@ -371,6 +372,10 @@
     // FREE DELIVERY: orders of this amount or more (after discounts) get free delivery.
     // Keep this number the same as FREE_DELIVERY_MIN in server.js.
     const FREE_DELIVERY_MIN = 999;
+
+    // Extra handling fee when the customer chooses Cash on Delivery.
+    // Keep this number the same as COD_FEE in server.js.
+    const COD_FEE = 10;
 
     // EmailJS (customer bill emails only). The template body must be exactly: {{{bill_html}}}
     // The owner is NOT emailed. New orders show up as a bell alert on admin.html.
@@ -565,6 +570,7 @@
       selectedMethod = method;
       payCOD.classList.toggle('active', method === 'COD');
       payOnline.classList.toggle('active', method === 'ONLINE');
+      updateOrderTotal();
       if (!isLoading) submitBtnText.textContent = btnLabel();
     }
 
@@ -674,7 +680,8 @@
       const freeDelivery = payable >= FREE_DELIVERY_MIN;
       let delivery = pincodeConfirmed ? (isNearZone ? 30 : 50) : 0;
       if (freeDelivery) delivery = 0;
-      return { subtotal, discount, delivery, total: subtotal - discount + delivery, coupon, bundleQty, sale, payable, freeDelivery };
+      const codFee = (selectedMethod === 'COD' && orderItems.length) ? COD_FEE : 0;
+      return { subtotal, discount, delivery, codFee, total: subtotal - discount + delivery + codFee, coupon, bundleQty, sale, payable, freeDelivery };
     }
 
     function refreshCouponStatus() {
@@ -746,13 +753,15 @@
       $('discountLabel').textContent = p.sale ? 'Black Friday 15% off' : 'Discount';
       $('discountValue').textContent = '−₹' + p.discount;
       $('deliveryChargeValue').textContent = (orderItems.length && p.freeDelivery) ? 'FREE' : '₹' + p.delivery;
+      $('codFeeRow').style.display = p.codFee ? '' : 'none';
+      $('codFeeValue').textContent = '₹' + p.codFee;
       $('deliveryZoneValue').innerHTML = pincodeConfirmed
         ? esc($('state').value) + '<span class="delivery-zone-tag ' + (isNearZone ? 'near' : 'far') + '">' + (isNearZone ? 'Nearby' : 'Standard') + '</span>'
         : 'Enter pincode to calculate';
       $('orderTotalValue').textContent = orderItems.length && pincodeConfirmed ? '₹' + p.total : 'Enter pincode above';
       $('barTotal').textContent = !orderItems.length
         ? '—'
-        : (pincodeConfirmed ? '₹' + p.total : '₹' + (p.subtotal - p.discount) + (p.freeDelivery ? ' + free delivery' : ' + delivery'));
+        : (pincodeConfirmed ? '₹' + p.total : '₹' + (p.subtotal - p.discount + p.codFee) + (p.freeDelivery ? ' + free delivery' : ' + delivery'));
       $('pincodeRequiredNotice').style.display = pincodeConfirmed ? 'none' : 'block';
       if (!isLoading) submitBtnText.textContent = btnLabel();
       updateReward(p);
@@ -995,6 +1004,7 @@
               line('Subtotal', '&#8377;' + esc(d.subtotal)) +
               discountLine +
               line('Delivery charge', d.delivery > 0 ? '&#8377;' + esc(d.delivery) : 'Free') +
+              (d.codFee > 0 ? line('COD handling fee', '&#8377;' + esc(d.codFee)) : '') +
               line('Total payable', '&#8377;' + esc(d.total), true) +
             '</table>' +
           '</td></tr>' +

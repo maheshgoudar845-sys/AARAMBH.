@@ -40,7 +40,8 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 /* NAV */
 nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:rgba(8,8,16,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:padding .3s}
 nav.scrolled{padding:10px 40px}
-.nav-logo img{height:54px;filter:brightness(1.1);transition:height .3s}
+.nav-logo{display:flex;align-items:center;flex-shrink:0}
+.nav-logo img{height:54px;width:auto;max-width:none;display:block;object-fit:contain;filter:brightness(1.1);transition:height .3s}
 nav.scrolled .nav-logo img{height:44px}
 .nav-links{display:flex;gap:22px;list-style:none}
 .nav-links a{font:600 12px 'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;position:relative;transition:color .3s;white-space:nowrap}
@@ -266,6 +267,15 @@ nav.scrolled .nav-logo img{height:44px}
 .review-dot.active{width:24px;border-radius:10px;background:var(--accent)}
 .swipe-hint{color:var(--muted);font:10px 'Syne',sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 
+
+/* LOGGED-IN ACCOUNT BUTTON */
+.nav-login.account{display:inline-flex;align-items:center;gap:9px;padding:5px 18px 5px 6px;border-color:rgba(var(--accent2-rgb),.4);background:rgba(255,255,255,.04)}
+.nav-login .avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;flex-shrink:0}
+.nav-login .avatar svg{width:20px;height:20px;display:block}
+.mobile-menu a.account{display:flex;align-items:center;gap:10px;color:var(--accent2)}
+.mobile-menu a.account .avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center}
+.mobile-menu a.account .avatar svg{width:20px;height:20px;display:block}
+
 /* FEEDBACK CTA */
 .feedback-cta-section{padding:100px 40px;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
 .feedback-cta-section::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(var(--accent-rgb),.1) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%)}
@@ -385,7 +395,7 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
 </div>
 
 <nav id="navbar">
-  <a href="#" class="nav-logo" aria-label="AARAMBH home"><img src="LOGO.png" alt="AARAMBH" width="150" height="54"></a>
+  <a href="#" class="nav-logo" aria-label="AARAMBH home"><img src="LOGO.png" alt="AARAMBH"></a>
   <ul class="nav-links">
     <li><a href="polo.html">Polos</a></li>
     <li><a href="oversized.html">Oversized</a></li>
@@ -1093,6 +1103,56 @@ startReviewAutoplay();
 })();
 </script>
   <script src="chatbot.js" defer></script>
+<script>
+/* When a customer is logged in, the Log In button becomes My Account (with a face icon). */
+(function () {
+  var FACE = '<span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="4" fill="#080810"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" fill="#080810"/><circle cx="10.5" cy="8.6" r=".7" fill="#FFFACD"/><circle cx="13.5" cy="8.6" r=".7" fill="#FFFACD"/><path d="M10.4 10.4c.9.7 2.3.7 3.2 0" stroke="#FFFACD" stroke-width=".8" stroke-linecap="round"/></svg></span>';
+  var desktopBtn = document.querySelector('.nav-login');
+  var mobileBtn = document.querySelector('.mobile-menu a[href="login.html"]');
+  function getToken() { try { return localStorage.getItem('arambhToken') || ''; } catch (e) { return ''; } }
+
+  function showAccount() {
+    if (desktopBtn) {
+      desktopBtn.href = 'account.html';
+      desktopBtn.classList.add('account');
+      desktopBtn.setAttribute('aria-label', 'My account');
+      desktopBtn.innerHTML = FACE + '<span>My Account</span>';
+    }
+    if (mobileBtn) {
+      mobileBtn.href = 'account.html';
+      mobileBtn.classList.add('account');
+      mobileBtn.innerHTML = FACE + '<span>My Account</span>';
+    }
+  }
+  function showLogin() {
+    if (desktopBtn) {
+      desktopBtn.href = 'login.html';
+      desktopBtn.classList.remove('account');
+      desktopBtn.removeAttribute('aria-label');
+      desktopBtn.textContent = 'Log In';
+    }
+    if (mobileBtn) {
+      mobileBtn.href = 'login.html';
+      mobileBtn.classList.remove('account');
+      mobileBtn.textContent = 'Log In';
+    }
+  }
+
+  if (!getToken()) return;
+  showAccount();
+
+  /* Quietly check the login is still valid. If it has expired, go back to Log In. */
+  var api = String(window.AARAMBH_BACKEND_URL || 'https://aarambh-api-plri.onrender.com').replace(/[/]$/, '');
+  fetch(api + '/api/auth/me', { headers: { Authorization: 'Bearer ' + getToken() } })
+    .then(function (r) {
+      if (r.status === 401) {
+        try { localStorage.removeItem('arambhToken'); } catch (e) {}
+        showLogin();
+      }
+    })
+    .catch(function () {});
+})();
+</script>
 <!-- AARAMBH UPGRADE BLOCK START -->
 <style>
 .hero-strip{display:none!important}

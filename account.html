@@ -151,6 +151,25 @@
     #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--cream);color:#1a1a12;font-weight:700;font-size:14px;padding:11px 20px;border-radius:100px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;}
     #toast.show{opacity:1;transform:translate(-50%,0);}
 
+    /* ---------- bag and new arrivals ---------- */
+    .bag{background:linear-gradient(160deg,rgba(255,250,205,.08),var(--surface) 45%);border:1px solid rgba(255,250,205,.28);border-radius:var(--r-lg);padding:22px;margin-bottom:36px;}
+    .bag h2{margin-bottom:6px;}
+    .bi{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);}
+    .bi img{width:68px;height:85px;object-fit:cover;border-radius:10px;background:var(--surface2);flex:none;}
+    .bi div{flex:1;min-width:0;font-size:13px;color:var(--muted);}
+    .bi strong{display:block;font-size:15px;color:var(--text);}
+    .bi .rm{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:8px 0;}
+    .ship{font-size:14px;margin:16px 0 0;}
+    .meter{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden;}
+    .meter i{display:block;height:100%;background:var(--cream);transition:width .6s ease;}
+    .bag-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px;}
+    .bag-foot b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:32px;color:var(--cream);margin-left:8px;}
+    .fine{font-size:12px;color:var(--muted);margin-top:10px;}
+    .rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(160px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;}
+    .pc{text-decoration:none;scroll-snap-align:start;font-size:14px;}
+    .pc img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-md);background:var(--surface);display:block;margin-bottom:8px;}
+    .pc span{display:block;color:var(--cream);font-weight:700;}
+
     .hide{display:none !important;}
     @media(max-width:560px){
       nav{padding:10px 14px;}
@@ -168,6 +187,7 @@
     <a href="index.html" aria-label="AARAMBH home"><img src="LOGO.png" alt="AARAMBH"></a>
     <div class="navlinks">
       <a href="index.html">Shop</a>
+      <a href="order.html?cart=1">Bag (<span id="bagCount">0</span>)</a>
       <button id="logout" class="hide" type="button">Log out</button>
       <a id="loginLink" class="hide" href="login.html?next=account.html">Log in</a>
     </div>
@@ -195,6 +215,9 @@
         <a class="btn" href="login.html?next=account.html">Log in or sign up</a>
       </div>
     </div>
+
+    <!-- Saved cart: shown to guests and logged in customers -->
+    <section id="bag" class="bag hide" aria-live="polite"></section>
 
     <!-- Logged in: order history -->
     <section id="mineWrap" class="hide" aria-live="polite">
@@ -228,6 +251,11 @@
           <div id="trackOut"></div>
         </div>
       </details>
+    </section>
+
+    <section class="section" id="newWrap">
+      <h2>New in Full Sleeves</h2>
+      <div class="rail" id="rail"></div>
     </section>
 
     <div class="foot"><a class="btn ghost" href="index.html">Continue shopping</a></div>
@@ -472,6 +500,53 @@
         clearTimeout(slowTimer); $('slow').classList.add('hide');
       }
     }
+
+    /* ---------- saved cart ---------- */
+    const CART_KEY = 'arambhCart';       // same key as product.html and order.html
+    const FREE_DELIVERY_MIN = 999;       // keep in sync with order.html and server.js
+    const getCart = () => { try { const c = JSON.parse(localStorage.getItem(CART_KEY)); return Array.isArray(c) ? c : []; } catch (e) { return []; } };
+    const imgSrc = (v) => (!v || /^(https?:|\/\/|data:|javascript:)/i.test(v)) ? 'LOGO.png' : v;
+
+    function renderBag() {
+      const cart = getCart(), box = $('bag');
+      const count = cart.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+      const sum = cart.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+      $('bagCount').textContent = count;
+      box.classList.toggle('hide', !cart.length);
+      if (!cart.length) { box.innerHTML = ''; return; }
+      const left = FREE_DELIVERY_MIN - sum;
+      box.innerHTML = `<h2>Still in your bag</h2><p class="muted">Picked by you, ready when you are.</p>
+        ${cart.map((i, k) => `<div class="bi"><img src="${esc(imgSrc(i.image))}" alt="">
+          <div><strong>${esc(i.product)}</strong>${esc([i.color === 'Default' ? '' : i.color, i.size && 'Size ' + i.size, '× ' + i.qty].filter(Boolean).join(', '))}<br>${money(i.price * i.qty)}</div>
+          <button type="button" class="rm" data-k="${k}" aria-label="Remove ${esc(i.product)}">Remove</button></div>`).join('')}
+        <p class="ship">${left > 0 ? 'Add ' + money(left) + ' more for free delivery.' : 'Your bag has crossed the ' + money(FREE_DELIVERY_MIN) + ' free delivery mark.'}</p>
+        <div class="meter"><i style="width:${Math.min(100, sum / FREE_DELIVERY_MIN * 100)}%"></i></div>
+        <div class="bag-foot"><span>Subtotal<b>${money(sum)}</b></span><a class="btn" href="order.html?cart=1">Checkout</a></div>
+        <p class="fine">Buy 3 or more oversized or printed tees and get 8% off. Free delivery is counted after discounts. Final price is shown at checkout.</p>`;
+    }
+
+    $('bag').addEventListener('click', (e) => {
+      const b = e.target.closest('.rm');
+      if (!b) return;
+      const cart = getCart(); cart.splice(Number(b.dataset.k), 1);
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (err) {}
+      renderBag(); toast('Removed from your bag');
+    });
+    window.addEventListener('pageshow', renderBag);
+    window.addEventListener('storage', renderBag);
+    renderBag();
+
+    /* ---------- new arrivals: edit this list when you launch something ---------- */
+    const NEW_IN = [
+      ['Gods Plan Raglan', 699, 'Gods Plan Raglan-front.jpeg', 'Gods Plan Raglan-back.jpeg'],
+      ['Chaos Raglan', 699, 'Chaos Raglan front.jpeg', 'Chaos Raglan back.jpeg'],
+      ['Adrenaline Raglan', 649, 'Adernaline Raglan -front.jpeg', 'Adernaline Raglan -back.jpeg'],
+      ['Cross Dragon Raglan', 689, 'Cross Dragon Raglan-front.jpeg', 'Cross Dragon Raglan-back.jpeg']
+    ];
+    $('rail').innerHTML = NEW_IN.map(([name, price, front, back]) => {
+      const q = new URLSearchParams({ product: name, type: 'Printed Raglan Tee', color: 'Default', price, image: front, image2: back, categoryPage: 'fullsleeves.html' });
+      return `<a class="pc" href="product.html?${esc(q.toString())}"><img src="${esc(front)}" alt="${esc(name)}" loading="lazy">${esc(name)}<span>${money(price)}</span></a>`;
+    }).join('');
 
     if (token) {
       if (!backendReady()) $('orders').innerHTML = '<div class="state"><h3>Accounts are not available yet</h3><p>Please check back soon.</p></div>';

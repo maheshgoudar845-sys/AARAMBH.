@@ -391,7 +391,7 @@
   const isCrop = typeKey.includes('crop');
   if(isCrop && !cropLive) location.replace('croptop.html');
   const isPrintedHoodie = typeKey === 'printed hoodie';
-  /* Raglan tees (type "Printed Raglan Tee" from raglan.html) have their own specs and size chart */
+  /* Raglan tees (type "Printed Raglan Tee" from fullsleeves.html) have their own specs and size chart */
   const isRaglan = typeKey.includes('raglan');
   const isWaffle = typeKey.includes('waffle');
   const isPrinted = typeKey.includes('printed') && !isCrop && !isPrintedHoodie && !isRaglan;
@@ -474,7 +474,7 @@
   };
   const PRINTED_HOODIE_PRICES = {'Born to Fly':799, 'Dr Doom':799, 'Lost in Space':749, 'Unleash Greatness':749};
   const printedVariants = {
-    /* Raglan tees: one colourway per design. File names are the same as in raglan.html. */
+    /* Raglan tees: one colourway per design. File names are the same as in fullsleeves.html. */
     'Gods Plan Raglan': [{color:'Default',image:'Gods Plan Raglan-front.jpeg',image2:'Gods Plan Raglan-back.jpeg'}],
     'Cross Dragon White Raglan': [{color:'Default',image:'Cross_Dragon_White_Raglan-front.jpeg',image2:'Gods Plan Raglan-back.jpeg'}],
     'Chaos Raglan': [{color:'Default',image:'Chaos Raglan front.jpeg',image2:'Chaos Raglan back.jpeg'}],
@@ -761,10 +761,10 @@
     {"product":"Maroon Oversized Tee","type":"Oversized","color":"Maroon","price":"399","image":"MAROON_FRONT.png","image2":"MAROON_BACK.png","categoryPage":"oversized.html"},
     {"product":"Navy Blue Oversized Tee","type":"Oversized","color":"Navy Blue","price":"399","image":"NAVY_BLUE_FRONT.png","image2":"NAVY_BLUE_BACK.png","categoryPage":"oversized.html"},
     {"product":"Off White Oversized Tee","type":"Oversized","color":"Off White","price":"385","image":"OFF_WHITE_FRONT.png","image2":"OFF-WHITE-BACK.png","categoryPage":"oversized.html"},
-     /* Raglan tees (file names match raglan.html) */
-    {"product":"Gods Plan Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Gods Plan Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"raglan.html"},
-    {"product":"Chaos Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Chaos Raglan front.jpeg","image2":"Chaos Raglan back.jpeg","categoryPage":"raglan.html"},
-    {"product":"Adrenaline Raglan","type":"Printed Raglan Tee","color":"Default","price":"649","image":"Adernaline Raglan -front.jpeg","image2":"Adernaline Raglan -back.jpeg","categoryPage":"raglan.html"},
+     /* Raglan tees (file names match fullsleeves.html) */
+    {"product":"Gods Plan Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Gods Plan Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Chaos Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Chaos Raglan front.jpeg","image2":"Chaos Raglan back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Adrenaline Raglan","type":"Printed Raglan Tee","color":"Default","price":"649","image":"Adernaline Raglan -front.jpeg","image2":"Adernaline Raglan -back.jpeg","categoryPage":"fullsleeves.html"},
     {"product":"Cross Dragon Raglan","type":"Printed Raglan Tee","color":"Default","price":"689","image":"Cross_Dragon_Raglan-front.jpeg","image2":"Cross_Dragon_Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
     {"product":"Cross Dragon White Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Cross_Dragon_White_Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
     {"product":"Mentality","type":"Waffle Knit Tee","color":"Black","price":"749","image":"Mentality_Black-front.jpeg","image2":"Mentality_Black-back.jpeg","categoryPage":"fullsleeves.html"},

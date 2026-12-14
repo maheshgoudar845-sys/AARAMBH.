@@ -818,5 +818,30 @@ window.addEventListener('scroll', () => document.getElementById('navbar').classL
 })();
 </script>
   <script src="chatbot.js" defer></script>
+<!-- AARAMBH premium motion -->
+<style id="aarambh-premium-motion-css">
+@media (hover:hover){
+  .card-media::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.15),transparent);transform:skewX(-20deg);transition:left .9s ease;pointer-events:none;z-index:2}
+  .tee-card:hover .card-media::after{left:140%}
+}
+#aar-progress{position:fixed;top:0;left:0;width:100%;height:3px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#E94E2C,#FFB238);z-index:10000;pointer-events:none}
+</style>
+<script id="aarambh-premium-motion-js">
+(function(){
+  if(window.__aarambhPremiumMotion)return;
+  window.__aarambhPremiumMotion=true;
+  var bar=document.createElement('div');
+  bar.id='aar-progress';
+  document.body.appendChild(bar);
+  function update(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    var p=h>0?Math.min(1,window.scrollY/h):0;
+    bar.style.transform='scaleX('+p+')';
+  }
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update);
+  update();
+})();
+</script>
 </body>
 </html>

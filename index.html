@@ -471,7 +471,7 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
 
 <!-- PROMOTION BANNER: Raglan -->
 <section class="promo-banner-section" id="raglanDrop">
-  <a href="raglan.html" class="promo-banner reveal">
+  <a href="fullsleeves.html" class="promo-banner reveal">
     <div class="promo-copy">
       <span class="drop-promo-badge"><span class="dot"></span>Just Dropped</span>
       <h2>FULL SLEEVE</h2>
@@ -602,20 +602,20 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
         <h2 class="fit-title">FULL <span>SLEEVE</span></h2>
         <p class="fit-sub">Contrast sleeves, 240 GSM 100% cotton French terry. Front and back prints.</p>
       </div>
-      <a class="fit-link" href="raglan.html">View all full sleeve →</a>
+      <a class="fit-link" href="fullsleeves.html">View all full sleeve →</a>
     </div>
     <div class="collections-grid">
-      <a href="raglan.html" class="collection-card reveal">
+      <a href="fullsleeves.html" class="collection-card reveal">
         <img src="Gods%20Plan%20Raglan-front.jpeg" alt="AARAMBH Gods Plan Raglan tee" loading="lazy" decoding="async">
         <div class="card-overlay"></div><span class="card-tag">New Drop</span>
         <div class="card-info"><h3>Gods Plan Raglan</h3><p>Bold statement design with contrast sleeves. <span data-raglan="Gods Plan Raglan">₹699</span></p><span class="card-cta">Shop Now →</span></div>
       </a>
-      <a href="raglan.html" class="collection-card reveal reveal-delay-1">
+      <a href="fullsleeves.html" class="collection-card reveal reveal-delay-1">
         <img src="Chaos%20Raglan%20front.jpeg" alt="AARAMBH Chaos Raglan tee" loading="lazy" decoding="async">
         <div class="card-overlay"></div><span class="card-tag">New Drop</span>
         <div class="card-info"><h3>Chaos Raglan</h3><p>Pure street energy, front and back print. <span data-raglan="Chaos Raglan">₹699</span></p><span class="card-cta">Shop Now →</span></div>
       </a>
-      <a href="raglan.html" class="collection-card reveal reveal-delay-2">
+      <a href="fullsleeves.html" class="collection-card reveal reveal-delay-2">
         <img src="Adernaline%20Raglan%20-front.jpeg" alt="AARAMBH Adrenaline Raglan tee" loading="lazy" decoding="async">
         <div class="card-overlay"></div><span class="card-tag">New Drop</span>
         <div class="card-info"><h3>Adrenaline Raglan</h3><p>Made for the fast and fearless. <span data-raglan="Adrenaline Raglan">₹649</span></p><span class="card-cta">Shop Now →</span></div>
@@ -776,7 +776,7 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
           <li><a href="polo.html">Polo Collection</a></li>
           <li><a href="oversized.html">Oversized (Plain + Printed)</a></li>
           <li><a href="regular.html">Regular Fit (Plain + Printed)</a></li>
-          <li><a href="raglan.html">Full Sleeve Collection</a></li>
+          <li><a href="fullsleeves.html">Full Sleeve Collection</a></li>
           <li><a href="hoodie.html">Hoodies</a></li>
           <li><a href="shirt.html">Shirts</a></li>
           <li><a href="croptop.html">Ladies Crop Tops</a></li>
@@ -917,9 +917,9 @@ const recommendedProducts = [
   { name:'Spider Acid Wash', type:'Printed Oversized', price: fp('unseen','₹669'), image:'Spider_acid_front.png', link:'oversized.html#printed' },
   { name:'Dr Doom', type:'Printed Oversized', price:'₹649', image:'Dr_Doom_front.png', link:'oversized.html#printed' },
   { name:'Veiled Bloom', type:'Printed Oversized', price: fp('veiled','₹559'), image:'veiled_blue_b.png', link:'oversized.html#veiledBloom' },
-  { name:'Gods Plan Raglan', type:'Printed Raglan Tee', price: raglanPrice('Gods Plan Raglan'), image:'Gods Plan Raglan-front.jpeg', link:'raglan.html' },
-  { name:'Chaos Raglan', type:'Printed Raglan Tee', price: raglanPrice('Chaos Raglan'), image:'Chaos Raglan front.jpeg', link:'raglan.html' },
-  { name:'Adrenaline Raglan', type:'Printed Raglan Tee', price: raglanPrice('Adrenaline Raglan'), image:'Adernaline Raglan -front.jpeg', link:'raglan.html' },
+  { name:'Gods Plan Raglan', type:'Printed Raglan Tee', price: raglanPrice('Gods Plan Raglan'), image:'Gods Plan Raglan-front.jpeg', link:'fullsleeves.html' },
+  { name:'Chaos Raglan', type:'Printed Raglan Tee', price: raglanPrice('Chaos Raglan'), image:'Chaos Raglan front.jpeg', link:'fullsleeves.html' },
+  { name:'Adrenaline Raglan', type:'Printed Raglan Tee', price: raglanPrice('Adrenaline Raglan'), image:'Adernaline Raglan -front.jpeg', link:'fullsleeves.html' },
   { name:'Fatality', type:'Printed Regular Fit', price:'₹369', image:'regular-fatality-black-front.png', link:'regular.html' },
   { name:'Classic Polo', type:'Polo Collection', price: fp('polo','₹399'), image:'POLO-NAVY-BLUE-FRONT.png', link:'polo.html' },
   { name:'Black Hoodie', type:'Hoodie Collection', price:'Explore collection', image:'hoodie-black-front.png', link:'hoodie.html' },
@@ -1439,5 +1439,48 @@ startReviewAutoplay();
 })();
 </script>
 <!-- AARAMBH WELCOME POPUP END -->
+<!-- AARAMBH premium motion -->
+<style id="aarambh-premium-motion-css">
+@keyframes aarKenBurns{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(0,-1.5%,0)}}
+@keyframes aarShimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes aarSweep{0%,55%{left:-60%}100%{left:140%}}
+@keyframes aarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+.hero-bg-photo{animation:aarKenBurns 24s ease-in-out infinite alternate;will-change:transform}
+
+.hero-heading span{background-size:220% 220%;animation:aarShimmer 6s ease-in-out infinite}
+
+.hero-primary-btn{position:relative;overflow:hidden}
+.hero-primary-btn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);pointer-events:none;animation:aarSweep 4.5s ease-in-out infinite}
+
+.hero-strip .strip-item{animation:aarFloat 7s ease-in-out infinite}
+.hero-strip .strip-item:nth-child(2){animation-delay:-3.5s}
+
+@media (hover:hover){
+  .collection-card::after,
+  .product-image-wrap::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.15),transparent);transform:skewX(-20deg);transition:left .9s ease;pointer-events:none;z-index:2}
+  .collection-card:hover::after,
+  .product-card:hover .product-image-wrap::after{left:140%}
+}
+
+#aar-progress{position:fixed;top:0;left:0;width:100%;height:3px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#E94E2C,#FFB238);z-index:10000;pointer-events:none}
+</style>
+<script id="aarambh-premium-motion-js">
+(function(){
+  if(window.__aarambhPremiumMotion)return;
+  window.__aarambhPremiumMotion=true;
+  var bar=document.createElement('div');
+  bar.id='aar-progress';
+  document.body.appendChild(bar);
+  function update(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    var p=h>0?Math.min(1,window.scrollY/h):0;
+    bar.style.transform='scaleX('+p+')';
+  }
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update);
+  update();
+})();
+</script>
 </body>
 </html>

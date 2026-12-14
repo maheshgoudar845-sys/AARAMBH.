@@ -365,6 +365,7 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 <script src="prices.js"></script>
+<script src="site-config.js"></script>
 <style>
 .poster-banner{display:block;max-width:1400px;margin:48px auto;padding:0 40px;text-decoration:none}
 .poster-banner img{display:block;width:100%;height:auto;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(0,0,0,.45);transition:transform .3s,box-shadow .3s}
@@ -942,8 +943,11 @@ function showRandomProduct() {
 document.getElementById('showAnother').addEventListener('click', showRandomProduct);
 showRandomProduct();
 
-/* Customer reviews: add approved feedback below (never include email or order number) */
-const customerReviews = [
+/* Customer reviews.
+   The reviews below are the starter reviews that always show.
+   New feedback is loaded automatically from the AARAMBH server (only feedback you approved on admin.html),
+   so you never need to edit this list again. */
+const starterReviews = [
   { name:'Siri', rating:4, product:'Printed T-Shirt', quote:'Out of two pieces that I have ordered, one was perfect. The second one was pretty good except for the size of the print. Rest all is good, just felt that it is a bit pricey tho.', tags:['Quality 4/5','True to size','On-time delivery'], verified:true },
   { name:'Souresh', rating:5, product:'Oversized T-Shirt', quote:'Loved the dress! The quality is great, the fabric feels comfortable, and the design looks exactly as expected. Very happy with the purchase....', tags:['Premium fabric','Would buy again'], verified:true },
   { name:'Rohan', rating:4, product:'Polo Collection', quote:'Good quality product. Worth buying it. Very comfortable.', tags:['Quality 4/5','Comfortable fit','Good experience'], verified:true },
@@ -951,6 +955,8 @@ const customerReviews = [
   { name:'Siddhi Naik', rating:5, product:'Printed T-Shirt', quote:'Tshirt design and quality is good.Happy after buying it.', tags:['Quality 5/5','True to size','Early'], verified:true },
   { name:'Jashwant Mandala', rating:5, product:'Printed T-Shirt', quote:'The product is really good. The fabric feels premium and comfortable, the oversized fit looks great, and the printing design and overall finish are excellent. Definitely worth the price.', tags:['Quality 5/5','True to size','Bit Late'], verified:true }
 ];
+const customerReviews = starterReviews.slice();
+const REVIEWS_API = String(window.AARAMBH_BACKEND_URL || 'https://aarambh-api-plri.onrender.com').replace(/\/$/, '');
 
 const reviewsViewport = document.getElementById('reviewsViewport');
 const reviewsTrack = document.getElementById('reviewsTrack');
@@ -960,13 +966,14 @@ let activeReview = 0, reviewTimer;
 
 const escapeReviewText = (value = '') => String(value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[c]);
 
-(function renderSummary() {
+function renderSummary() {
   const avg = customerReviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / customerReviews.length;
   const full = Math.round(avg);
   document.getElementById('ratingSummary').innerHTML =
     '<span class="stars" aria-hidden="true">' + '★'.repeat(full) + '☆'.repeat(5 - full) + '</span>' +
-    '<span>' + avg.toFixed(1) + ' / 5</span><small>from ' + customerReviews.length + ' verified buyers</small>';
-})();
+    '<span>' + avg.toFixed(1) + ' / 5</span><small>from ' + customerReviews.length + ' customer reviews</small>';
+}
+renderSummary();
 
 function renderReviews() {
   reviewsTrack.innerHTML = customerReviews.map((review, index) => {
@@ -990,7 +997,7 @@ function renderReviews() {
       </article>`;
   }).join('');
   reviewDots.innerHTML = customerReviews.map((_, i) =>
-    `<button class="review-dot${i === 0 ? ' active' : ''}" type="button" aria-label="Go to review ${i + 1}" data-index="${i}"></button>`).join('');
+    `<button class="review-dot${i === activeReview ? ' active' : ''}" type="button" aria-label="Go to review ${i + 1}" data-index="${i}"></button>`).join('');
 }
 function cardStep() {
   const card = reviewsTrack.querySelector('.review-card');
@@ -1050,6 +1057,40 @@ reviewsViewport.addEventListener('pointercancel', endReviewDrag);
 window.addEventListener('resize', () => goToReview(activeReview));
 document.addEventListener('visibilitychange', () => document.hidden ? clearInterval(reviewTimer) : startReviewAutoplay());
 startReviewAutoplay();
+
+/* Load the approved feedback from the server and show it first, ahead of the starter reviews.
+   If the server is asleep or unreachable, the starter reviews simply stay as they are. */
+(async function loadLiveReviews() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    const res = await fetch(REVIEWS_API + '/api/feedback', { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const data = await res.json();
+    const live = (Array.isArray(data.feedback) ? data.feedback : [])
+      .filter(f => f && f.name && f.quote)
+      .map(f => ({
+        name: String(f.name),
+        rating: Number(f.rating) || 5,
+        product: String(f.product || 'AARAMBH order'),
+        quote: String(f.quote),
+        tags: Array.isArray(f.tags) ? f.tags.map(String) : [],
+        verified: !!f.verified
+      }));
+    if (!live.length) return;
+
+    const seen = new Set(live.map(r => r.quote.trim().toLowerCase()));
+    const starters = starterReviews.filter(r => !seen.has(r.quote.trim().toLowerCase()));
+    customerReviews.splice(0, customerReviews.length, ...live, ...starters);
+
+    activeReview = 0;
+    renderSummary();
+    renderReviews();
+    reviewsViewport.scrollTo({ left: 0, behavior: 'auto' });
+    restartReviewAutoplay();
+  } catch (e) { /* keep the starter reviews */ }
+})();
 </script>
   <script src="chatbot.js" defer></script>
 <!-- AARAMBH UPGRADE BLOCK START -->

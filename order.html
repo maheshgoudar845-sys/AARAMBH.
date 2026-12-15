@@ -646,7 +646,7 @@
       return /oversized/i.test(i.type) || (/printed/i.test(i.type) && !/regular|crop/i.test(i.type));
     }
 
-        let specialCoupon = null; // { code, rate } filled in after the server confirms a private code
+    let specialCoupon = null; // { code, rate } filled in after the server confirms a private code
 
     function calcPricing() {
       const subtotal = orderItems.reduce((s, i) => s + i.price * i.qty, 0);
@@ -678,14 +678,6 @@
           coupon = appliedCoupon;
         }
       }
-
-      const payable = subtotal - discount;
-      const freeDelivery = payable >= FREE_DELIVERY_MIN;
-      let delivery = pincodeConfirmed ? (isNearZone ? 30 : 50) : 0;
-      if (freeDelivery) delivery = 0;
-      const codFee = (selectedMethod === 'COD' && orderItems.length) ? COD_FEE : 0;
-      return { subtotal, discount, delivery, codFee, total: subtotal - discount + delivery + codFee, coupon, bundleQty, sale, payable, freeDelivery };
-    }
 
       // Free delivery when the amount after discounts reaches FREE_DELIVERY_MIN (same rule as the server)
       const payable = subtotal - discount;

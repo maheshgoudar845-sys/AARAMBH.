@@ -591,6 +591,7 @@
     const saleActive = () => { const n = Date.now(); return n >= BF.start && n < BF.end; };
 
     let appliedCoupon = '';
+    let specialCoupon = null; // { code, rate } filled in only after the server confirms a private special code
     let pincodeConfirmed = false;
     let isNearZone = false;
     let lookupToken = 0;
@@ -646,8 +647,6 @@
       return /oversized/i.test(i.type) || (/printed/i.test(i.type) && !/regular|crop/i.test(i.type));
     }
 
-    let specialCoupon = null; // { code, rate } filled in after the server confirms a private code
-
     function calcPricing() {
       const subtotal = orderItems.reduce((s, i) => s + i.price * i.qty, 0);
       const bundleItems = orderItems.filter(isBundleItem);
@@ -660,13 +659,15 @@
       const bundle = BUNDLE_COUPONS[appliedCoupon];
 
       if (specialCoupon && appliedCoupon === specialCoupon.code) {
-        // Private special code: % off the whole order, replaces every other discount
+        // Private special code: % off the whole order. Replaces every other discount (no stacking).
         discount = Math.round(subtotal * specialCoupon.rate);
         coupon = appliedCoupon;
       } else if (saleActive() && bundleSubtotal > 0) {
+        // Black Friday: 15% on oversized tees. Replaces the 3-tee 8% and discount codes (no stacking).
         discount = Math.round(bundleSubtotal * BF.rate);
         sale = true;
       } else if (bundle) {
+        // TRIO10: 10% on the qualifying tees, replaces the automatic 3-tee discount
         if (bundleQty >= bundle.minQty) {
           discount = Math.round(bundleSubtotal * bundle.rate);
           coupon = appliedCoupon;
@@ -883,6 +884,7 @@
         st.className = 'pincode-status';
       } else if (COUPONS[code] || BUNDLE_COUPONS[code]) {
         if (saleActive() && calcPricing().bundleQty > 0) {
+          // Black Friday already gives 15% on oversized tees, so codes cannot be added on top
           appliedCoupon = '';
           st.className = 'pincode-status show error';
           $('couponStatusText').textContent = 'Codes cannot be combined with the Black Friday sale (15% already applied)';

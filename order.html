@@ -87,6 +87,7 @@
     .coupon-row{display:flex;gap:10px;}
     .apply-btn{flex-shrink:0;padding:0 22px;background:transparent;color:var(--accent2);border:1px solid var(--accent2);border-radius:12px;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s;}
     .apply-btn:hover{background:var(--accent2);color:#2e2400;}
+    .apply-btn:disabled{opacity:.6;cursor:not-allowed;}
     .coupon-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
     .coupon-chip{font-family:'Syne',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--text);background:rgba(255,255,255,0.05);border:1px dashed var(--border);padding:7px 12px;border-radius:100px;cursor:pointer;transition:border-color .2s,color .2s;}
     .coupon-chip small{display:block;font-size:9px;font-weight:600;letter-spacing:.4px;color:var(--muted);text-transform:none;margin-top:2px;}
@@ -269,7 +270,7 @@
             <div class="coupon-card">
               <label for="couponCode">🏷️ Discount Code (optional, one use per account)</label>
               <div class="coupon-row">
-                <input type="text" id="couponCode" name="couponCode" placeholder="Have a code?" maxlength="20" style="text-transform:uppercase;">
+                <input type="text" id="couponCode" name="couponCode" placeholder="Have a code?" maxlength="20" autocomplete="off" style="text-transform:uppercase;">
                 <button type="button" class="apply-btn" id="applyCouponBtn">Apply</button>
               </div>
               <div class="coupon-chips">
@@ -591,7 +592,9 @@
     const saleActive = () => { const n = Date.now(); return n >= BF.start && n < BF.end; };
 
     let appliedCoupon = '';
-    let specialCoupon = null; // { code, rate } filled in only after the server confirms a private special code
+    // Special-customer (VIP) code: the codes themselves are NOT in this page.
+    // When a customer types one, the server says whether it is valid and the percentage (vipRate, e.g. 0.2).
+    let vipRate = 0;
     let pincodeConfirmed = false;
     let isNearZone = false;
     let lookupToken = 0;
@@ -656,12 +659,14 @@
       let discount = 0;
       let coupon = '';
       let sale = false;
+      let vip = false;
       const bundle = BUNDLE_COUPONS[appliedCoupon];
 
-      if (specialCoupon && appliedCoupon === specialCoupon.code) {
-        // Private special code: % off the whole order. Replaces every other discount (no stacking).
-        discount = Math.round(subtotal * specialCoupon.rate);
+      if (vipRate > 0 && appliedCoupon) {
+        // Special customer code: 20% off the whole order. Replaces every other discount (no stacking).
+        discount = Math.round(subtotal * vipRate);
         coupon = appliedCoupon;
+        vip = true;
       } else if (saleActive() && bundleSubtotal > 0) {
         // Black Friday: 15% on oversized tees. Replaces the 3-tee 8% and discount codes (no stacking).
         discount = Math.round(bundleSubtotal * BF.rate);
@@ -686,17 +691,19 @@
       let delivery = pincodeConfirmed ? (isNearZone ? 30 : 50) : 0;
       if (freeDelivery) delivery = 0;
       const codFee = (selectedMethod === 'COD' && orderItems.length) ? COD_FEE : 0;
-      return { subtotal, discount, delivery, codFee, total: subtotal - discount + delivery + codFee, coupon, bundleQty, sale, payable, freeDelivery };
+      return { subtotal, discount, delivery, codFee, total: subtotal - discount + delivery + codFee, coupon, bundleQty, sale, vip, payable, freeDelivery };
     }
 
     function refreshCouponStatus() {
       if (!appliedCoupon) return;
       const st = $('couponStatus'), txt = $('couponStatusText');
-      const bundle = BUNDLE_COUPONS[appliedCoupon];
-      if (specialCoupon && appliedCoupon === specialCoupon.code) {
+      if (vipRate > 0) {
         st.className = 'pincode-status show found';
-        txt.textContent = appliedCoupon + ' applied: ' + Math.round(specialCoupon.rate * 100) + '% off your order (one use per account)';
-      } else if (bundle) {
+        txt.textContent = '⭐ Special code applied: ' + Math.round(vipRate * 100) + '% off your whole order';
+        return;
+      }
+      const bundle = BUNDLE_COUPONS[appliedCoupon];
+      if (bundle) {
         if (calcPricing().bundleQty >= bundle.minQty) {
           st.className = 'pincode-status show found';
           txt.textContent = appliedCoupon + ' applied: ' + Math.round(bundle.rate * 100) + '% off your oversized and printed tees';
@@ -722,7 +729,11 @@
       const msg = $('rewardMsg');
       const goal = $('rewardGoal');
       $('rewardFill').style.width = Math.min(100, Math.round((p.bundleQty / 3) * 100)) + '%';
-      if (p.sale) {
+      if (p.vip) {
+        msg.className = 'reward-msg done';
+        msg.textContent = '⭐ Your special ' + Math.round(vipRate * 100) + '% discount is applied';
+        goal.classList.add('done');
+      } else if (p.sale) {
         msg.className = 'reward-msg done';
         msg.textContent = '🔥 Black Friday: 15% off your oversized tees is applied';
         goal.classList.add('done');
@@ -758,7 +769,7 @@
       $('productLineLabel').textContent = orderItems.length > 1 ? 'Items (' + orderItems.reduce((s, i) => s + i.qty, 0) + ')' : 'Product';
       $('productLineValue').textContent = orderItems.length ? '₹' + p.subtotal : '—';
       $('discountRow').style.display = p.discount ? '' : 'none';
-      $('discountLabel').textContent = p.sale ? 'Black Friday 15% off' : 'Discount';
+      $('discountLabel').textContent = p.vip ? 'Special ' + Math.round(vipRate * 100) + '% off' : (p.sale ? 'Black Friday 15% off' : 'Discount');
       $('discountValue').textContent = '−₹' + p.discount;
       $('deliveryChargeValue').textContent = (orderItems.length && p.freeDelivery) ? 'FREE' : '₹' + p.delivery;
       $('codFeeRow').style.display = p.codFee ? '' : 'none';
@@ -874,15 +885,24 @@
     $('phone').addEventListener('input', () => { $('phone').value = $('phone').value.replace(/\D/g, '').slice(0, 10); });
 
     // ---------- Coupon ----------
+    // The three public codes are checked here. Any other code is sent to the server, which knows the
+    // hidden special-customer codes. This way nobody can find a special code by reading this page.
+    let couponChecking = false;
     $('applyCouponBtn').addEventListener('click', async () => {
+      if (couponChecking) return;
       if (!getToken()) { showLoginGate(); return; }
-      const code = $('couponCode').value.trim().toUpperCase();
+      const code = $('couponCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       const st = $('couponStatus');
-      specialCoupon = null;
+      vipRate = 0;
+
       if (!code) {
         appliedCoupon = '';
         st.className = 'pincode-status';
-      } else if (COUPONS[code] || BUNDLE_COUPONS[code]) {
+        updateOrderTotal();
+        return;
+      }
+
+      if (COUPONS[code] || BUNDLE_COUPONS[code]) {
         if (saleActive() && calcPricing().bundleQty > 0) {
           // Black Friday already gives 15% on oversized tees, so codes cannot be added on top
           appliedCoupon = '';
@@ -891,32 +911,68 @@
         } else {
           appliedCoupon = code;
         }
-      } else {
-        // Not a public code: ask the server whether it is a private special code
-        appliedCoupon = '';
-        st.className = 'pincode-status show loading';
-        $('couponStatusText').textContent = 'Checking code…';
+        updateOrderTotal();
+        return;
+      }
+
+      // Not one of the public codes: ask the server (it may be a special customer code).
+      appliedCoupon = '';
+      if (/YOUR-RENDER-URL/.test(BACKEND_URL)) {
+        st.className = 'pincode-status show error';
+        $('couponStatusText').textContent = 'This code is not valid';
+        updateOrderTotal();
+        return;
+      }
+
+      const phone = $('phone').value;
+      const email = $('email').value.trim().toLowerCase();
+      if (!/^[6-9]\d{9}$/.test(phone) || !/^\S+@\S+\.\S+$/.test(email)) {
+        st.className = 'pincode-status show error';
+        $('couponStatusText').textContent = 'Enter your phone number and email first, then apply the code.';
+        updateOrderTotal();
+        return;
+      }
+
+      couponChecking = true;
+      $('applyCouponBtn').disabled = true;
+      st.className = 'pincode-status show loading';
+      $('couponStatusText').textContent = 'Checking your code…';
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 30000);
+        let res, out;
         try {
-          const res = await fetch(BACKEND_URL + '/api/coupons/check', {
+          res = await fetch(BACKEND_URL + '/api/coupons/check', {
             method: 'POST',
             headers: authHeaders(),
-            body: JSON.stringify({ code: code, phone: $('phone').value, email: $('email').value.trim().toLowerCase() })
+            signal: ctrl.signal,
+            body: JSON.stringify({ code: code, phone: phone, email: email })
           });
-          const out = await res.json().catch(() => ({}));
-          if (res.status === 401) { clearToken(); showLoginGate(); return; }
-          if (res.ok && out.ok && out.rate) {
-            specialCoupon = { code: code, rate: out.rate };
-            appliedCoupon = code;
-          } else {
-            st.className = 'pincode-status show error';
-            $('couponStatusText').textContent = out.error || 'This code is not valid';
-          }
-        } catch (e) {
-          st.className = 'pincode-status show error';
-          $('couponStatusText').textContent = 'Could not check the code. Please try again.';
+          out = await res.json().catch(() => ({}));
+        } finally { clearTimeout(timer); }
+
+        if (res.status === 401) {
+          clearToken();
+          showLoginGate();
+          return;
         }
+        if (res.ok && out && out.vip && Number(out.rate) > 0 && Number(out.rate) < 1) {
+          appliedCoupon = code;
+          vipRate = Number(out.rate);
+        } else {
+          st.className = 'pincode-status show error';
+          $('couponStatusText').textContent = (out && out.error) || 'This code is not valid';
+        }
+      } catch (e) {
+        st.className = 'pincode-status show error';
+        $('couponStatusText').textContent = e && e.name === 'AbortError'
+          ? 'The server took too long. Please try again.'
+          : 'Could not check the code. Please check your internet and try again.';
+      } finally {
+        couponChecking = false;
+        $('applyCouponBtn').disabled = false;
+        updateOrderTotal();
       }
-      updateOrderTotal();
     });
     // Tap a code chip to fill and apply it
     document.querySelectorAll('.coupon-chip').forEach((chip) => {
@@ -1260,6 +1316,7 @@
         return;
       }
       if (!orderItems.length) { alert('Your order is empty. Please pick a product first.'); return; }
+      if (couponChecking) { alert('Please wait a moment while we check your discount code.'); return; }
       if (!validateForm()) return;
       const d = collect();
       cartSaveBlocked = true; // they are ordering now, so no reminder needed

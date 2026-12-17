@@ -78,6 +78,10 @@
     .cust .who{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;}
     .cust .sub{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:3px;}
     .cust .sub a{color:var(--accent2);text-decoration:none;}
+    .cust .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .cust .pick{width:auto;margin:0 8px 0 0;vertical-align:middle;accent-color:#A90E02;}
+    button.danger{background:transparent;border:1px solid #ff3b30;color:#ff8f8f;}
+    button.danger:hover:not(:disabled){background:#ff3b30;color:#fff;}
     .vipinfo{font-size:13px;line-height:1.7;color:var(--muted);margin-bottom:12px;}
     .vipinfo b{color:var(--accent2);letter-spacing:1px;}
 
@@ -165,7 +169,12 @@
           <option value="vip">Special access only</option>
           <option value="novip">No special access</option>
           <option value="buyers">Customers who ordered</option>
+          <option value="noorders">Never ordered (check for spam)</option>
         </select>
+      </div>
+      <div class="row" style="margin-bottom:12px;">
+        <label class="check" style="margin:0;"><input type="checkbox" id="custAll"> Select all shown</label>
+        <button id="custBulkDel" class="small danger" type="button" disabled>Delete selected (0)</button>
       </div>
       <div id="custList"><p class="msg">Press Load customers.</p></div>
     </div>
@@ -245,6 +254,8 @@
     let CUSTOMERS = [];
     let VIP_CODES = [];
     let VIP_RATE = 0.2;
+    let SEL = new Set();
+    let CUR_ROWS = [];
 
     STATUSES.forEach((s) => $('statusFilter').add(new Option(LABEL[s], s)));
 
@@ -540,10 +551,13 @@
         if (f === 'vip' && !c.vip) return false;
         if (f === 'novip' && c.vip) return false;
         if (f === 'buyers' && !c.orders) return false;
+        if (f === 'noorders' && c.orders) return false;
         if (!q) return true;
         return [c.name, c.email, c.phone].some((v) => String(v || '').toLowerCase().includes(q));
       });
 
+      CUR_ROWS = rows;
+      updateBulk();
       if (!rows.length) { $('custList').innerHTML = '<p class="msg">No customers found.</p>'; return; }
 
       $('custList').innerHTML = rows.map((c) => {
@@ -555,10 +569,11 @@
           ? c.orders + ' order' + (c.orders > 1 ? 's' : '') + ' · ₹' + esc(c.spent) + ' spent'
           : 'No orders yet';
         return '<div class="cust' + (c.vip ? ' vip' : '') + '" data-id="' + esc(c.id) + '">' +
-          '<div><div class="who">' + esc(c.name) + (c.vip ? ' <span class="pill paid">Special access</span>' : '') + '</div>' +
+          '<div><div class="who"><input type="checkbox" class="pick" aria-label="Select customer"' + (SEL.has(c.id) ? ' checked' : '') + '>' + esc(c.name) + (c.vip ? ' <span class="pill paid">Special access</span>' : '') + '</div>' +
           '<div class="sub">' + contact + '<br>' + stats + ' · joined ' + esc(fmtDate(c.createdAt)) + '</div></div>' +
-          '<button class="small' + (c.vip ? ' ghost' : '') + '" data-vip="' + (c.vip ? '0' : '1') + '" type="button">' +
+          '<div class="acts"><button class="small' + (c.vip ? ' ghost' : '') + '" data-vip="' + (c.vip ? '0' : '1') + '" type="button">' +
             (c.vip ? 'Remove access' : 'Give special access') + '</button>' +
+            '<button class="small danger" data-del="1" type="button">Delete</button></div>' +
         '</div>';
       }).join('');
     }
@@ -595,6 +610,66 @@
         renderCustomers();
         showToast(give ? '✅ ' + (c ? c.name : 'Customer') + ' can now use the special code' : 'Access removed for ' + (c ? c.name : 'customer'));
       } catch (err) { alert(err.message); b.disabled = false; }
+    });
+
+    /* ---------- Remove fake / spam customers ---------- */
+    function updateBulk() {
+      const n = SEL.size;
+      $('custBulkDel').textContent = 'Delete selected (' + n + ')';
+      $('custBulkDel').disabled = n === 0;
+      $('custAll').checked = CUR_ROWS.length > 0 && CUR_ROWS.every((c) => SEL.has(c.id));
+    }
+
+    function dropCustomer(id) {
+      CUSTOMERS = CUSTOMERS.filter((x) => x.id !== id);
+      SEL.delete(id);
+    }
+
+    $('custList').addEventListener('change', (e) => {
+      if (!e.target.classList.contains('pick')) return;
+      const id = e.target.closest('.cust').dataset.id;
+      if (e.target.checked) SEL.add(id); else SEL.delete(id);
+      updateBulk();
+    });
+
+    $('custAll').addEventListener('change', (e) => {
+      CUR_ROWS.forEach((c) => { if (e.target.checked) SEL.add(c.id); else SEL.delete(c.id); });
+      renderCustomers();
+    });
+
+    $('custList').addEventListener('click', async (e) => {
+      const b = e.target.closest('button[data-del]');
+      if (!b) return;
+      const id = b.closest('.cust').dataset.id;
+      const c = CUSTOMERS.find((x) => x.id === id);
+      const nm = c ? c.name : 'this customer';
+      if (!confirm('Delete ' + nm + ' for good?\n\nTheir account is removed. Orders already placed are not deleted.')) return;
+      b.disabled = true;
+      try {
+        await adminApi('/api/admin/customers/' + encodeURIComponent(id), 'DELETE');
+        dropCustomer(id);
+        renderCustomers();
+        showToast('🗑️ ' + nm + ' was removed');
+      } catch (err) { alert(err.message); b.disabled = false; }
+    });
+
+    $('custBulkDel').addEventListener('click', async () => {
+      const ids = Array.from(SEL);
+      if (!ids.length) return;
+      if (!confirm('Delete ' + ids.length + ' selected customer(s) for good?\n\nTheir accounts are removed. Orders already placed are not deleted.')) return;
+      $('custBulkDel').disabled = true;
+      let done = 0, failed = 0, lastErr = '';
+      for (const id of ids) {
+        try {
+          await adminApi('/api/admin/customers/' + encodeURIComponent(id), 'DELETE');
+          dropCustomer(id);
+          done++;
+        } catch (err) { failed++; lastErr = err.message; }
+      }
+      renderCustomers();
+      showToast(failed
+        ? '🗑️ Removed ' + done + ', but ' + failed + ' failed: ' + lastErr
+        : '🗑️ Removed ' + done + ' customer' + (done === 1 ? '' : 's'));
     });
 
     /* ---------- Customer feedback ---------- */

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://maheshgoudar845-sys.github.io/ARAMBH/sitemap.xml
+Sitemap: https://www.aarambhofficial.in/sitemap.xml

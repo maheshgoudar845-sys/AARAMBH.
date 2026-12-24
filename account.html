@@ -314,7 +314,7 @@
     /* ---------- exchange ---------- */
     function exchangeHTML(o, email) {
       const status = o.orderStatus || 'placed';
-      if (o.exchange && o.exchange.status) {
+      if (!o.exchanges && o.exchange && o.exchange.status) {
         const s = o.exchange.status;
         const cls = s === 'rejected' ? 'red' : s === 'approved' || s === 'completed' ? 'green' : '';
         return `<div class="ex"><strong>Exchange request</strong> <span class="pill ${cls}">${esc(s)}</span><br>New size: <strong>${esc(o.exchange.newSize || '')}</strong>. We will contact you with the next steps.</div>`;
@@ -328,13 +328,15 @@
         return `<div class="ex">The ${EXCHANGE_DAYS}-day exchange window for this order closed on ${fmtDate(deadline)}.</div>`;
       }
       const items = o.items || [];
+const taken = new Set((o.exchanges || []).map((e) => e.itemIndex));
+if (taken.size >= items.length) return '';
       const n = ++uid;
       return `<div class="ex">
         Delivered on ${fmtDate(o.deliveredAt)}. You can exchange the size until <span class="when">${fmtDate(deadline)}</span>.
         <div style="margin-top:12px"><button type="button" class="btn ghost small ex-open" aria-expanded="false">Request size exchange</button></div>
         <form class="exform" hidden data-ref="${esc(refOf(o))}" data-email="${esc(email)}">
           <div class="fld"><label for="item${n}">Item to exchange</label>
-            <select id="item${n}" name="item">${items.map((i, k) => `<option value="${k}">${esc(i.name)}${i.size ? ' (' + esc(i.size) + ')' : ''}</option>`).join('')}</select></div>
+            <select id="item${n}" name="item">${items.map((i, k) => taken.has(k) ? '' : `<option value="${k}">${esc(i.name)}${i.size ? ' (' + esc(i.size) + ')' : ''}</option>`).join('')}</select></div>
           <fieldset class="fld"><legend>New size</legend>
             <div class="sizes">${SIZES.map((s, k) => `<input type="radio" name="size" id="sz${n}_${k}" value="${s}"${k === 2 ? ' checked' : ''}><label for="sz${n}_${k}">${s}</label>`).join('')}</div></fieldset>
           <div class="fld"><label for="rs${n}">Reason (optional)</label><textarea id="rs${n}" name="reason" maxlength="300" placeholder="Too tight in the shoulders, too long…"></textarea></div>
@@ -344,7 +346,29 @@
       </div>`;
     }
 
-    /* ---------- order card ---------- */
+    function itemExchange(o, k) {
+  const line = (t) => `<small style="flex-basis:100%">${t}</small>`;
+  if (o.orderStatus === 'cancelled') return '';
+  const x = (o.exchanges || []).find((e) => e.itemIndex === k);
+  if (x) return line(`Exchange ${esc(x.status)} · New size ${esc(x.newSize)}`);
+  if (!o.exchanges && o.exchange && o.exchange.status) return line('Exchange request already raised for this order.');
+  if (o.orderStatus !== 'delivered' || !o.deliveredAt) return line(`Exchange: not yet delivered. Valid for ${EXCHANGE_DAYS} days after delivery.`);
+  const end = new Date(o.deliveredAt).getTime() + EXCHANGE_DAYS * DAY;
+  const dates = `Delivered ${fmtDate(o.deliveredAt)} · Exchange valid till ${fmtDate(end)} (${EXCHANGE_DAYS} days)`;
+  if (Date.now() > end) return line(dates + ' · Closed');
+  return line(dates) + `<button type="button" class="btn ghost small" data-exitem="${k}">Exchange this item</button>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-exitem]');
+  if (!b) return;
+  const card = b.closest('article'), f = card.querySelector('.exform');
+  if (!f) return;
+  if (f.hidden) card.querySelector('.ex-open').click();
+  f.querySelector('select[name=item]').value = b.dataset.exitem;
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+/* ---------- order card ---------- */
     function progressHTML(status) {
       if (status === 'cancelled') return '<div class="cancelled-note"><span class="pill red">Cancelled</span></div>';
       const idx = Math.max(0, STEPS.findIndex((s) => s[0] === status));
@@ -361,7 +385,7 @@
       const id = 'ob' + (++uid);
       const cls = status === 'delivered' ? 'green' : status === 'cancelled' ? 'red' : '';
       const qty = (o.items || []).reduce((s, i) => s + (Number(i.qty) || 0), 0);
-      const rows = (o.items || []).map((i) => `<li><span>${esc(i.name)}${i.size ? ` <small>Size ${esc(i.size)}</small>` : ''} <small>× ${esc(i.qty)}</small></span>${i.price ? `<span class="amt">${money(i.price * i.qty)}</span>` : ''}</li>`).join('');
+      const rows = (o.items || []).map((i, k) => `<li style="flex-wrap:wrap"><span>${esc(i.name)}${i.size ? ` <small>Size ${esc(i.size)}</small>` : ''} <small>× ${esc(i.qty)}</small></span>${i.price ? `<span class="amt">${money(i.price * i.qty)}</span>` : ''}${itemExchange(o, k)}</li>`).join('');
       return `<article class="o" data-status="${esc(status)}">
         <button type="button" class="o-top" aria-expanded="${open ? 'true' : 'false'}" aria-controls="${id}">
           <span>
@@ -428,6 +452,7 @@
         }) });
         f.closest('.ex').innerHTML = '<strong>Exchange request sent.</strong> <span class="pill">requested</span><br>We will contact you shortly with the next steps.';
         toast('Exchange request sent');
+      setTimeout(() => location.reload(), 1500);
       } catch (err) {
         m.className = 'exmsg err'; m.textContent = err.message; btn.disabled = false;
       }
@@ -484,6 +509,10 @@
       const slowTimer = setTimeout(() => $('slow').classList.remove('hide'), 4000);
       try {
         const [me, mine] = await Promise.all([api('/api/auth/me'), api('/api/orders/mine')]);
+    try {
+      const ex = await api('/api/my-exchanges');
+      (mine.orders || []).forEach((o) => { o.exchanges = ex.byRef[o.ref] || []; });
+    } catch (e) { /* older server: one exchange per order */ }
         const u = me.user || {};
         userEmail = u.email || userEmail;
         if (userEmail && !$('tEmail').value) $('tEmail').value = userEmail;
@@ -553,5 +582,6 @@
       else loadOrders();
     }
   </script>
+<script src="shop-extras.js"></script>
 </body>
 </html>

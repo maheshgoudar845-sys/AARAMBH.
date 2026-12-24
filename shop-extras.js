@@ -35,7 +35,8 @@
 
   var css = document.createElement('style');
   css.textContent = '.ax{font-family:"DM Sans",sans-serif;box-sizing:border-box;color:#F5F1E8}'
-    + '.ax-bar{position:fixed;left:50%;transform:translateX(-50%);width:min(430px,88vw);z-index:9000;transition:opacity .2s}'
+    + '.ax-bar{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(430px,92vw);z-index:10002;display:none}'
+    + '.ax-sbtn{position:fixed;right:0;top:calc(45% + 56px);z-index:9001;border:1px solid #ffffff33;border-right:0;border-radius:14px 0 0 14px;padding:12px 14px;background:#080810ee;color:#fff;cursor:pointer}'
     + '.ax-bar input{width:100%;box-sizing:border-box;padding:11px 18px;border-radius:30px;border:1px solid #ffffff33;background:#080810ee;color:#F5F1E8;font-size:16px}'
     + '.ax-res{max-height:55vh;overflow:auto;background:#10101a;border-radius:16px;margin-top:6px}'
     + '.ax-res a,.ax-item{display:flex;gap:10px;align-items:center;padding:9px 12px;color:#F5F1E8;text-decoration:none;font-size:14px;border-bottom:1px solid #ffffff14}'
@@ -52,16 +53,6 @@
   var btn = el('button', 'ax-btn'), draw = el('aside', 'ax-draw');
   el('a', 'ax-ig', 'Instagram: @aarambh.official__').href = IG;
   var ig = document.querySelector('.ax-ig'); ig.target = '_blank'; ig.rel = 'noopener';
-
-  var nav = document.querySelector('nav');
-  function place() { bar.style.top = ((nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8) + 'px'; }
-  place(); window.addEventListener('resize', place);
-  var last = 0;
-  window.addEventListener('scroll', function () {
-    var down = scrollY > last && scrollY > 200; last = scrollY;
-    if (document.activeElement !== input) { bar.style.opacity = down ? 0 : 1; bar.style.pointerEvents = down ? 'none' : 'auto'; }
-    place();
-  }, { passive: true });
 
   /* Search reads the product list inside product.html, so new products appear automatically */
   var input = bar.querySelector('input'), res = bar.querySelector('.ax-res'), items = null;
@@ -89,6 +80,19 @@
   }
   input.addEventListener('input', search);
 
+  /* Search stays closed until tapped, so it never covers the page */
+  var sbtn = el('button', 'ax-sbtn', '🔍');
+  sbtn.setAttribute('aria-label', 'Search products');
+  function hideSearch() { bar.style.display = 'none'; res.innerHTML = ''; }
+  sbtn.onclick = function () {
+    if (bar.style.display === 'block') return hideSearch();
+    bar.style.display = 'block'; input.focus();
+  };
+  input.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideSearch(); });
+  /* product.html already has its own search and cart */
+  if (document.getElementById('siteSearch')) sbtn.style.display = 'none';
+  if (document.getElementById('cartLink')) btn.style.display = 'none';
+
   function render() {
     var cart = list(K), n = 0, sum = 0;
     cart.forEach(function (i) { n += Number(i.qty) || 0; sum += (Number(i.price) || 0) * (Number(i.qty) || 0); });
@@ -107,7 +111,7 @@
   };
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-open-cart]')) { e.preventDefault(); e.stopPropagation(); open(); }
-    if (!bar.contains(e.target)) res.innerHTML = '';
+    if (!bar.contains(e.target) && !e.target.closest('.ax-sbtn')) hideSearch();
     setTimeout(function () { sync(); window.axRender(); }, 100);
   }, true);
   window.addEventListener('pageshow', function () { sync(true); render(); });

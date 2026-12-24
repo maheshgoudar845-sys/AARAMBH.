@@ -17,6 +17,14 @@
 
   /* ---------- Knowledge base ---------- */
   var INTENTS = [
+    { id: "cart", keys: ["my cart","view cart","saved items","cart"], answer: "Tap the 🛒 button on the right edge to see your cart, remove items or check out. When you log in, your cart is saved to your account, so you see it on any device." },
+    { id: "search", keys: ["search","find product","looking for","do you have"], answer: "Type a product name, colour or type in the search bar at the top, for example <b>black hoodie</b>." },
+    { id: "cancel", keys: ["cancel","cancel order","cancellation"], answer: "To cancel an order, please message us on WhatsApp with your order reference ID as soon as possible." },
+    { id: "address", keys: ["change address","wrong address","update address","change size before"], answer: "Please message us on WhatsApp quickly with your order reference ID and the correct details." },
+    { id: "window", keys: ["exchange window","exchange date","how many days","exchange validity"], answer: "Size exchange is open for <b>3 days</b> after delivery. Open <b>My Account</b> to see the delivery date and last date for each product." },
+    { id: "bulk", keys: ["bulk","bulk order","custom print","customise","customize","college order"], answer: "For bulk or custom orders, message us on WhatsApp with the quantity, sizes and design." },
+    { id: "where", keys: ["where are you","location","located","store","shop address"], answer: "AARAMBH is based in Vasco, South Goa. You can order online from this website." },
+    { id: "insta", keys: ["instagram","insta id","social media"], answer: "Follow us on Instagram: <a href='https://www.instagram.com/aarambh.official__' target='_blank' rel='noopener'>@aarambh.official__</a>" },
     {
       id: "greet",
       keys: ["hi", "hello", "hey", "hii", "namaste", "good morning", "good evening"],

@@ -274,7 +274,7 @@
                 <button type="button" class="apply-btn" id="applyCouponBtn">Apply</button>
               </div>
               <div class="coupon-chips">
-                <div class="coupon-chip" data-code="NITG10">NITG10<small>10% off</small></div>
+                <div class="coupon-chip" data-code="FESTIVE15" id="festiveChip">FESTIVE15<small>15% off till 3 Jan</small></div>
                 <div class="coupon-chip" data-code="FIRSTDROP10">FIRSTDROP10<small>10% off</small></div>
                 <div class="coupon-chip" data-code="TRIO10">TRIO10<small>10% off 3+ tees</small></div>
               </div>
@@ -579,7 +579,9 @@
     const BACKEND_URL = window.AARAMBH_BACKEND_URL || 'https://YOUR-RENDER-URL.onrender.com';
 
     const $ = (id) => document.getElementById(id);
-    const COUPONS = { NITG10: 0.10, FIRSTDROP10: 0.10 };
+    const COUPONS = { FIRSTDROP10: 0.10 };
+    if (Date.now() < new Date('2027-01-04T00:00:00+05:30').getTime()) COUPONS.FESTIVE15 = 0.15; // Christmas & New Year
+    else { const fc = document.getElementById('festiveChip'); if (fc) fc.remove(); }
     const BUNDLE_COUPONS = { TRIO10: { rate: 0.10, minQty: 3 } };
 
     // BLACK FRIDAY SALE: 15% off all oversized tees (plain + printed oversized).

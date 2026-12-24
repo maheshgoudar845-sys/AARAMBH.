@@ -80,6 +80,18 @@
       '<span class="wn-flake">❄</span>' +
       '<button type="button" class="wn-close" aria-label="Close">×</button>';
     document.body.insertBefore(bar, document.body.firstChild);
+    /* Keep a fixed menu just below the banner instead of hidden behind it */
+    var nav = document.querySelector('nav');
+    if (nav && getComputedStyle(nav).position === 'fixed') {
+      var base = parseFloat(getComputedStyle(nav).top) || 0;
+      var place = function () {
+        nav.style.top = bar.isConnected ? Math.max(base, bar.getBoundingClientRect().bottom) + 'px' : '';
+      };
+      place();
+      addEventListener('scroll', place, { passive: true });
+      addEventListener('resize', place);
+      bar.addEventListener('click', function () { setTimeout(place, 0); });
+    }
     bar.querySelector('.wn-code').addEventListener('click', copyCode);
     bar.querySelector('.wn-close').addEventListener('click', function () {
       bar.remove();
@@ -87,12 +99,8 @@
     });
   }
 
-  /* ───────── Frost glow ───────── */
-  var frost = document.createElement('div');
-  frost.className = 'wn-frost';
-  document.body.appendChild(frost);
-
-  /* ───────── Snowfall ───────── */
+  /* ───────── Light snowfall, first 6 seconds only ───────── */
+  if (reduce) return;
   var cv = document.createElement('canvas');
   cv.id = 'wn-snow';
   document.body.appendChild(cv);
@@ -104,8 +112,7 @@
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.round(W / (W < 700 ? 22 : 14));
-    if (reduce) n = Math.round(n / 3);
+    var n = Math.round(W / (W < 700 ? 40 : 45));
     while (flakes.length < n) flakes.push(make(true));
     flakes.length = n;
   }
@@ -142,7 +149,9 @@
   size();
   draw();
   addEventListener('resize', size);
+  setTimeout(function () { cancelAnimationFrame(raf); cv.remove(); }, 6000);
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) cancelAnimationFrame(raf); else draw();
+    cancelAnimationFrame(raf);
+    if (!document.hidden && cv.isConnected) draw();
   });
 })();

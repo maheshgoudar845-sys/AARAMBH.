@@ -520,7 +520,7 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
         <h3>SPIDER ACID WASH</h3>
         <p>Acid wash finish with a bold spider graphic. Built for the streets.</p>
         <div class="drop-promo-foot">
-          <span class="drop-promo-price" data-price="unseen">₹669</span>
+          <span class="drop-promo-price" data-price="spider">₹719</span>
           <span class="drop-promo-cta">Add to Cart →</span>
         </div>
       </div>
@@ -649,7 +649,7 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
       <a href="croptop.html" class="collection-card reveal reveal-delay-3">
         <img src="Glorious Butterfly White Crop Top-front.jpeg" alt="AARAMBH Ladies Crop Tops Collection" loading="lazy" decoding="async">
         <div class="card-overlay"></div><span class="card-tag" id="cropTag">New Drop</span>
-        <div class="card-info"><h3>Ladies Crop Tops</h3><p>Printed crop tops for women. Just <span data-price="crop_self_love">₹349</span>.</p><span class="card-cta">Add to Cart →</span></div>
+        <div class="card-info"><h3>Ladies Crop Tops</h3><p>Printed crop tops for women. Just <span data-price="crop_self_love">₹469</span>.</p><span class="card-cta">Add to Cart →</span></div>
       </a>
     </div>
   </div>
@@ -668,11 +668,11 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
     </article>
     <article class="product-card reveal reveal-delay-1">
       <div class="product-image-wrap"><span class="product-badge">Just Dropped</span><img src="luffy_w_f.png" alt="Luffy printed oversized tee" loading="lazy" decoding="async"></div>
-      <div class="product-content"><span class="product-type">Printed Oversized</span><h3 class="product-name">Luffy</h3><div class="product-row"><span class="product-price" data-price="veiled">₹549</span><a class="product-link" href="oversized.html#veiledBloom">Shop Now →</a></div></div>
+      <div class="product-content"><span class="product-type">Printed Oversized</span><h3 class="product-name">Luffy</h3><div class="product-row"><span class="product-price" data-price="luffy">₹599</span><a class="product-link" href="oversized.html">Shop Now →</a></div></div>
     </article>
     <article class="product-card reveal reveal-delay-2">
       <div class="product-image-wrap"><span class="product-badge">Bestseller</span><img src="POLO-NAVY-BLUE-FRONT.png" alt="AARAMBH classic polo t-shirt" loading="lazy" decoding="async"></div>
-      <div class="product-content"><span class="product-type">Polo Collection</span><h3 class="product-name">Classic Polo</h3><div class="product-row"><span class="product-price" data-price="polo">₹399</span><a class="product-link" href="polo.html">Shop Now →</a></div></div>
+      <div class="product-content"><span class="product-type">Polo Collection</span><h3 class="product-name">Classic Polo</h3><div class="product-row"><span class="product-price" data-price="polo">₹449</span><a class="product-link" href="polo.html">Shop Now →</a></div></div>
     </article>
   </div>
 </section>
@@ -686,7 +686,7 @@ nav{padding:12px 20px}nav.scrolled{padding:10px 20px}
       <p class="pick-copy">Not sure where to begin? We selected a random piece from the collection. Tap again until one matches your vibe.</p>
       <div class="pick-product">
         <h3 id="suggestedName">Royal Blue Oversized</h3>
-        <div class="pick-meta"><span id="suggestedType">Plain Oversized</span><strong id="suggestedPrice">₹399</strong></div>
+        <div class="pick-meta"><span id="suggestedType">Plain Oversized</span><strong id="suggestedPrice">₹449</strong></div>
         <div class="pick-actions"><a id="suggestedLink" class="pick-shop" href="oversized.html">Shop This Pick →</a><button class="pick-again" id="showAnother" type="button">Show Another</button></div>
       </div>
     </div>
@@ -913,17 +913,17 @@ document.querySelectorAll('[data-raglan]').forEach(el => { el.textContent = ragl
 /* Random product recommendation (price lookup falls back to typed prices if prices.js fails) */
 const fp = (key, fallback) => (typeof formatPrice === 'function' && window.PRICES && window.PRICES[key] != null) ? formatPrice(key) : fallback;
 const recommendedProducts = [
-  { name:'Royal Blue Oversized', type:'Plain Oversized', price: fp('oversized_royal_blue','₹399'), image:'ROYAL_BLUE_FRONT.png', link:'oversized.html' },
-  { name:'Spider Acid Wash', type:'Printed Oversized', price: fp('unseen','₹669'), image:'Spider_acid_front.png', link:'oversized.html#printed' },
+  { name:'Royal Blue Oversized', type:'Plain Oversized', price: fp('oversized_royal_blue','₹449'), image:'ROYAL_BLUE_FRONT.png', link:'oversized.html' },
+  { name:'Spider Acid Wash', type:'Printed Oversized', price: fp('spider','₹719'), image:'Spider_acid_front.png', link:'oversized.html#printed' },
   { name:'Dr Doom', type:'Printed Oversized', price:'₹649', image:'Dr_Doom_Front.png', link:'oversized.html#printed' },
-  { name:'Veiled Bloom', type:'Printed Oversized', price: fp('veiled','₹559'), image:'veiled_blue_b.png', link:'oversized.html#veiledBloom' },
+  { name:'Veiled Bloom', type:'Printed Oversized', price: fp('veiled','₹609'), image:'veiled_blue_b.png', link:'oversized.html#veiledBloom' },
   { name:'Gods Plan Raglan', type:'Printed Raglan Tee', price: raglanPrice('Gods Plan Raglan'), image:'Gods Plan Raglan-front.jpeg', link:'fullsleeves.html' },
   { name:'Chaos Raglan', type:'Printed Raglan Tee', price: raglanPrice('Chaos Raglan'), image:'Chaos Raglan front.jpeg', link:'fullsleeves.html' },
   { name:'Adrenaline Raglan', type:'Printed Raglan Tee', price: raglanPrice('Adrenaline Raglan'), image:'Adernaline Raglan -front.jpeg', link:'fullsleeves.html' },
   { name:'Fatality', type:'Printed Regular Fit', price:'₹369', image:'regular-fatality-black-front.png', link:'regular.html' },
-  { name:'Classic Polo', type:'Polo Collection', price: fp('polo','₹399'), image:'POLO-NAVY-BLUE-FRONT.png', link:'polo.html' },
+  { name:'Classic Polo', type:'Polo Collection', price: fp('polo','₹449'), image:'POLO-NAVY-BLUE-FRONT.png', link:'polo.html' },
   { name:'Black Hoodie', type:'Hoodie Collection', price:'Explore collection', image:'hoodie-black-front.png', link:'hoodie.html' },
-  { name:'Red Boxy Shirt', type:'Shirt Collection', price: fp('shirt_red_boxy','₹649'), image:'red_boxy.jpeg', link:'shirt.html' }
+  { name:'Red Boxy Shirt', type:'Shirt Collection', price: fp('shirt_red_boxy','₹749'), image:'red_boxy.jpeg', link:'shirt.html' }
 ];
 if (cropLive) recommendedProducts.push({ name:'Self Love Crop Top', type:'Ladies Crop Top', price: fp('crop_self_love','₹349'), image:'Self Love Black Crop Top-front.jpeg', link:'croptop.html' });
 const suggestedImage = document.getElementById('suggestedImage');

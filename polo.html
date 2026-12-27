@@ -282,7 +282,7 @@
       <span class="meta-chip hot">220 GSM</span>
       <span class="meta-chip">Structured Collar</span>
       <span class="meta-chip">6 Colorways</span>
-      <span class="meta-chip">₹389</span>
+      <span class="meta-chip">₹449</span>
     </div>
     <a class="hero-cta" href="#designs">Shop polos</a>
   </header>
@@ -381,11 +381,11 @@
     ];
     const TYPE_NAME = 'Polo';
     const PRODUCT_NAME = 'Polo T-Shirt';
-    const PRICE_BACKUP = { 'White': 389, 'Black': 389, 'Navy Blue': 389, 'Maroon': 389, 'Gray': 389, 'Charcoal': 389 };
+    const PRICE_BACKUP = { 'White': 449, 'Black': 449, 'Navy Blue': 449, 'Maroon': 449, 'Gray': 449, 'Charcoal': 449 };
 
     function priceOf(color) {
       try { if (window.AARAMBH_PRICES) { const v = window.AARAMBH_PRICES.get(TYPE_NAME, PRODUCT_NAME, color); if (v != null) return v; } } catch (e) {}
-      return PRICE_BACKUP[color] || 389;
+      return PRICE_BACKUP[color] || 449;
     }
     ITEMS.forEach((h, n) => { h.name = h.color + ' Polo'; h.price = priceOf(h.color); h.order = n + 1; });
 

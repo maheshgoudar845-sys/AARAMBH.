@@ -80,7 +80,7 @@
     {
       id: "products",
       keys: ["product", "products", "collection", "tshirt", "t-shirt", "tee", "tees", "polo", "hoodie", "hoodies", "shirt", "crop", "crop top", "printed", "oversized", "acid wash", "what do you sell", "catalog", "catalogue", "new arrival", "new drop"],
-      answer: "AARAMBH collections:<br>• <a href='oversized.html'>Oversized Tees</a><br>• <a href='printed.html'>Regular Fit Tees</a><br>• <a href='polo.html'>Polos</a><br>• <a href='hoodie.html'>Hoodies</a><br>• <a href='shirt.html'>Boxy Shirts</a><br>• <a href='croptop.html'>Ladies Crop Tops</a>"
+      answer: "AARAMBH collections:<br>• <a href='oversized.html'>Oversized Tees</a><br>• <a href='regular.html'>Regular Fit Tees</a><br>• <a href='polo.html'>Polos</a><br>• <a href='hoodie.html'>Hoodies</a><br>• <a href='shirt.html'>Boxy Shirts</a><br>• <a href='croptop.html'>Ladies Crop Tops</a>"
     },
     {
       id: "account",

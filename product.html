@@ -378,14 +378,17 @@
 
   /* ===== Product data ===== */
   const qs = new URLSearchParams(location.search);
+  /* Security: values from the link are placed into the page, so strip anything that could become HTML or script */
+  const cleanText = v => String(v || '').replace(/[<>"'`]/g, '').slice(0, 300);
+  const cleanImage = v => { const s = cleanText(v).trim(); return /^(?:[a-z][a-z0-9+.-]*:|\/\/|\\)/i.test(s) ? '' : s; };
   const productData = {
-    product: qs.get('product') || 'AARAMBH Product',
-    type: qs.get('type') || 'Apparel',
-    color: qs.get('color') || 'Default',
+    product: cleanText(qs.get('product')) || 'AARAMBH Product',
+    type: cleanText(qs.get('type')) || 'Apparel',
+    color: cleanText(qs.get('color')) || 'Default',
     price: Number(qs.get('price')) || 0,
-    image: qs.get('image') || '',
-    image2: qs.get('image2') || '',
-    description: qs.get('description') || ''
+    image: cleanImage(qs.get('image')) || '',
+    image2: cleanImage(qs.get('image2')) || '',
+    description: cleanText(qs.get('description')) || ''
   };
   const typeKey = productData.type.toLowerCase();
   const isCrop = typeKey.includes('crop');
@@ -404,7 +407,7 @@
   const RAGLAN_PRICES = {'Gods Plan Raglan':699, 'Chaos Raglan':699, 'Adrenaline Raglan':649, 'Cross Dragon Raglan':689, 'Cross Dragon White Raglan':699};
   if(isRaglan && RAGLAN_PRICES[productData.product] != null) productData.price = RAGLAN_PRICES[productData.product];
   /* Printed hoodies carry a design name (Born to Fly, Dr Doom, Lost in Space, Unleash Greatness) */
-  const hoodieDesign = isPrintedHoodie ? (qs.get('design') || productData.product.replace(/\s*Hoodie$/i, '')) : '';
+  const hoodieDesign = isPrintedHoodie ? (cleanText(qs.get('design')) || productData.product.replace(/\s*Hoodie$/i, '')) : '';
   const hoodieName = color => isPrintedHoodie ? `${hoodieDesign} Hoodie` : `${color} Hoodie`;
   /* Printed tees are oversized unless the type says "regular" (the regular-fit printed series). Crop tops are cropped fit. Boxy shirts are boxy fit. Hoodies are relaxed fit. Raglan tees are raglan fit. */
   let selectedFit = isWaffle ? 'Oversized' : isRaglan ? 'Raglan' : isHoodie ? 'Relaxed' : isShirt ? 'Boxy' : isCrop ? 'Cropped' : (isPrinted ? (isRegular ? 'Regular' : 'Oversized') : (isOversized ? 'Oversized' : 'Regular'));
@@ -472,18 +475,18 @@
       {color:'Navy', image:'Unleash greatness navyblue front.png', image2:'Unleash greatness navy blue back.png'}
     ]
   };
-  const PRINTED_HOODIE_PRICES = {'Born to Fly':799, 'Dr Doom':799, 'Lost in Space':749, 'Unleash Greatness':749};
+  const PRINTED_HOODIE_PRICES = {'Born to Fly':999, 'Dr Doom':999, 'Lost in Space':999, 'Unleash Greatness':999};
   const printedVariants = {
     /* Raglan tees: one colourway per design. File names are the same as in fullsleeves.html. */
     'Gods Plan Raglan': [{color:'Default',image:'Gods Plan Raglan-front.jpeg',image2:'Gods Plan Raglan-back.jpeg'}],
-    'Cross Dragon White Raglan': [{color:'Default',image:'Cross_Dragon_White_Raglan-front.jpeg',image2:'Gods Plan Raglan-back.jpeg'}],
+    'Cross Dragon White Raglan': [{color:'Default',image:'Cross Dragon White Raglan-front.jpeg',image2:'Gods Plan Raglan-back.jpeg'}],
     'Chaos Raglan': [{color:'Default',image:'Chaos Raglan front.jpeg',image2:'Chaos Raglan back.jpeg'}],
     'Adrenaline Raglan': [{color:'Default',image:'Adernaline Raglan -front.jpeg',image2:'Adernaline Raglan -back.jpeg'}],
-    'Cross Dragon Raglan': [{color:'Default',image:'Cross_Dragon_Raglan-front.jpeg',image2:'Cross_Dragon_Raglan-back.jpeg'}],
+    'Cross Dragon Raglan': [{color:'Default',image:'Cross Dragon Raglan-front.jpeg',image2:'Cross Dragon Raglan-back.jpeg'}],
     /* Waffle knit full sleeves */
-    'Mentality': [{color:'Black',image:'Mentality_Black-front.jpeg',image2:'Mentality_Black-back.jpeg'},{color:'White',image:'Mentality_White-front.jpeg',image2:'Mentality_White-back.jpeg'}],
-    'Dragonfly': [{color:'White',image:'Dragon_Fly-front.jpeg',image2:'Dragon_Fly-back.jpeg'}],
-    'Botanical Waffle': [{color:'Terracotta',image:'Botanical_Waffle-front.jpeg',image2:'Botanical_Waffle-back.jpeg'}],
+    'Mentality': [{color:'Black',image:'Mentality Black-front.jpeg',image2:'Mentality Black-back.jpeg'},{color:'White',image:'Mentality White-front.jpeg',image2:'Mentality White-back.jpeg'}],
+    'Dragonfly': [{color:'White',image:'Dragon Fly-front.jpeg',image2:'Dragon Fly-back.jpeg'}],
+    'Botanical Waffle': [{color:'Terracotta',image:'Botanical Waffle-front.jpeg',image2:'Botanical Waffle-back.jpeg'}],
     'Confidence': [{color:'Off White',image:'confidence-front-off-white.png',image2:'confidence-back-off-white.png'},{color:'Black',image:'Confidence-black-front.png',image2:'Confidence-black-back.png'}],
     'Unseen': [{color:'White',image:'un_white_f.png',image2:'un_white_b.png'},{color:'Royal Blue',image:'un_blue_f.png',image2:'un_blue_b.png'},{color:'Black',image:'un_black_f.png',image2:'un_black_b.png'}],
     'Veiled Bloom': [{color:'Royal Blue',image:'veiled_blue_f.png',image2:'veiled_blue_b.png'},{color:'Black',image:'veiled_black_f.png',image2:'veiled_black_b.png'}],
@@ -604,7 +607,7 @@
 
   /* ===== Price details (hoodies) ===== */
   /* Same prices as prices.js and server.js. Used only if prices.js is missing. */
-  const HOODIE_PRICE_BACKUP = {'Navy':649,'White':599,'Black':599,'Off White':549,'Grey':599,'Maroon':599,'Red':549};
+  const HOODIE_PRICE_BACKUP = {'Navy':799,'White':799,'Black':799,'Off White':799,'Grey':799,'Maroon':799,'Red':799};
   function priceOf(color){
     if(isPrintedHoodie) return PRINTED_HOODIE_PRICES[hoodieDesign] != null ? PRINTED_HOODIE_PRICES[hoodieDesign] : (Number(productData.price) || 0);
     try {
@@ -745,82 +748,82 @@
   /* Keep in sync with prices.js and server.js (PRODUCTS). */
   const productCatalog = [
      /* Oversized plain tees */
-    {"product":"Red Boxy Shirt","type":"Boxy Shirt","color":"Red","price":"689","image":"Boxy Red Shirt-front.jpeg","image2":"Boxy Red Shirt-back.jpeg","categoryPage":"shirt.html"},
-    {"product":"Blue Boxy Shirt","type":"Boxy Shirt","color":"Blue","price":"699","image":"Boxy Blue Shirt-front.jpeg","image2":"Boxy Blue Shirt-back.jpeg","categoryPage":"shirt.html"},
-    {"product":"Pink Boxy Shirt","type":"Boxy Shirt","color":"Pink","price":"689","image":"Boxy Pink Shirt-front.jpeg","image2":"Boxy Pink Shirt-back.jpeg","categoryPage":"shirt.html"},
-    {"product":"Polo T-Shirt","type":"Polo","color":"White","price":"389","image":"POLO-WHITE-FRONT.png","image2":"POLO-WHITE-BACK.png","categoryPage":"polo.html"},
-    {"product":"Royal Blue Oversized Tee","type":"Oversized","color":"Royal Blue","price":"399","image":"ROYAL_BLUE_FRONT.png","image2":"ROYAL_BLUE_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Aqua/Sky Blue Oversized Tee","type":"Oversized","color":"Aqua/Sky Blue","price":"389","image":"SKY_BLUE_FRONT.png","image2":"SKY_BLUE_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Beige Oversized Tee","type":"Oversized","color":"Beige","price":"385","image":"BEIGE_FRONT.png","image2":"BEIGE_BACK.png","categoryPage":"oversized.html"},
-    {"product":"White Oversized Tee","type":"Oversized","color":"White","price":"380","image":"WHITE_FRONT.png","image2":"WHITE_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Black Oversized Tee","type":"Oversized","color":"Black","price":"399","image":"BLACK_FRONT.png","image2":"BLACK_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Army Green Oversized Tee","type":"Oversized","color":"Army Green","price":"392","image":"ARMY_GREEN_FRONT.png","image2":"ARMY_GREEN_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Lavender Oversized Tee","type":"Oversized","color":"Lavender","price":"385","image":"LAVENDER_FRONT.png","image2":"LAVENDER_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Red Oversized Tee","type":"Oversized","color":"Red","price":"389","image":"RED_FRONT.png","image2":"RED_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Pink Oversized Tee","type":"Oversized","color":"Pink","price":"380","image":"BABY_PINK_FRONT.png","image2":"BABY_PINK_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Maroon Oversized Tee","type":"Oversized","color":"Maroon","price":"399","image":"MAROON_FRONT.png","image2":"MAROON_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Navy Blue Oversized Tee","type":"Oversized","color":"Navy Blue","price":"399","image":"NAVY_BLUE_FRONT.png","image2":"NAVY_BLUE_BACK.png","categoryPage":"oversized.html"},
-    {"product":"Off White Oversized Tee","type":"Oversized","color":"Off White","price":"385","image":"OFF_WHITE_FRONT.png","image2":"OFF-WHITE-BACK.png","categoryPage":"oversized.html"},
+    {"product":"Red Boxy Shirt","type":"Boxy Shirt","color":"Red","price":"749","image":"Boxy Red Shirt-front.jpeg","image2":"Boxy Red Shirt-back.jpeg","categoryPage":"shirt.html"},
+    {"product":"Blue Boxy Shirt","type":"Boxy Shirt","color":"Blue","price":"749","image":"Boxy Blue Shirt-front.jpeg","image2":"Boxy Blue Shirt-back.jpeg","categoryPage":"shirt.html"},
+    {"product":"Pink Boxy Shirt","type":"Boxy Shirt","color":"Pink","price":"749","image":"Boxy Pink Shirt-front.jpeg","image2":"Boxy Pink Shirt-back.jpeg","categoryPage":"shirt.html"},
+    {"product":"Polo T-Shirt","type":"Polo","color":"White","price":"449","image":"POLO-WHITE-FRONT.png","image2":"POLO-WHITE-BACK.png","categoryPage":"polo.html"},
+    {"product":"Royal Blue Oversized Tee","type":"Oversized","color":"Royal Blue","price":"449","image":"ROYAL_BLUE_FRONT.png","image2":"ROYAL_BLUE_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Aqua/Sky Blue Oversized Tee","type":"Oversized","color":"Aqua/Sky Blue","price":"449","image":"SKY_BLUE_FRONT.png","image2":"SKY_BLUE_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Beige Oversized Tee","type":"Oversized","color":"Beige","price":"449","image":"BEIGE_FRONT.png","image2":"BEIGE_BACK.png","categoryPage":"oversized.html"},
+    {"product":"White Oversized Tee","type":"Oversized","color":"White","price":"449","image":"WHITE_FRONT.png","image2":"WHITE_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Black Oversized Tee","type":"Oversized","color":"Black","price":"449","image":"BLACK_FRONT.png","image2":"BLACK_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Army Green Oversized Tee","type":"Oversized","color":"Army Green","price":"449","image":"ARMY_GREEN_FRONT.png","image2":"ARMY_GREEN_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Lavender Oversized Tee","type":"Oversized","color":"Lavender","price":"449","image":"LAVENDER_FRONT.png","image2":"LAVENDER_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Red Oversized Tee","type":"Oversized","color":"Red","price":"449","image":"RED_FRONT.png","image2":"RED_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Pink Oversized Tee","type":"Oversized","color":"Pink","price":"449","image":"BABY_PINK_FRONT.png","image2":"BABY_PINK_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Maroon Oversized Tee","type":"Oversized","color":"Maroon","price":"449","image":"MAROON_FRONT.png","image2":"MAROON_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Navy Blue Oversized Tee","type":"Oversized","color":"Navy Blue","price":"449","image":"NAVY_BLUE_FRONT.png","image2":"NAVY_BLUE_BACK.png","categoryPage":"oversized.html"},
+    {"product":"Off White Oversized Tee","type":"Oversized","color":"Off White","price":"449","image":"OFF_WHITE_FRONT.png","image2":"OFF-WHITE-BACK.png","categoryPage":"oversized.html"},
      /* Raglan tees (file names match fullsleeves.html) */
     {"product":"Gods Plan Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Gods Plan Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
     {"product":"Chaos Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Chaos Raglan front.jpeg","image2":"Chaos Raglan back.jpeg","categoryPage":"fullsleeves.html"},
     {"product":"Adrenaline Raglan","type":"Printed Raglan Tee","color":"Default","price":"649","image":"Adernaline Raglan -front.jpeg","image2":"Adernaline Raglan -back.jpeg","categoryPage":"fullsleeves.html"},
-    {"product":"Cross Dragon Raglan","type":"Printed Raglan Tee","color":"Default","price":"689","image":"Cross_Dragon_Raglan-front.jpeg","image2":"Cross_Dragon_Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
-    {"product":"Cross Dragon White Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Cross_Dragon_White_Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
-    {"product":"Mentality","type":"Waffle Knit Tee","color":"Black","price":"749","image":"Mentality_Black-front.jpeg","image2":"Mentality_Black-back.jpeg","categoryPage":"fullsleeves.html"},
-    {"product":"Dragonfly","type":"Waffle Knit Tee","color":"White","price":"799","image":"Dragon_Fly-front.jpeg","image2":"Dragon_Fly-back.jpeg","categoryPage":"fullsleeves.html"},
-    {"product":"Botanical Waffle","type":"Waffle Knit Tee","color":"Terracotta","price":"749","image":"Botanical_Waffle-front.jpeg","image2":"Botanical_Waffle-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Cross Dragon Raglan","type":"Printed Raglan Tee","color":"Default","price":"689","image":"Cross Dragon Raglan-front.jpeg","image2":"Cross Dragon Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Cross Dragon White Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Cross Dragon White Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Mentality","type":"Waffle Knit Tee","color":"Black","price":"749","image":"Mentality Black-front.jpeg","image2":"Mentality Black-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Dragonfly","type":"Waffle Knit Tee","color":"White","price":"799","image":"Dragon Fly-front.jpeg","image2":"Dragon Fly-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Botanical Waffle","type":"Waffle Knit Tee","color":"Terracotta","price":"749","image":"Botanical Waffle-front.jpeg","image2":"Botanical Waffle-back.jpeg","categoryPage":"fullsleeves.html"},
      /* Printed hoodies (file names match hoodie.html) */
-    {"product":"Born to Fly Hoodie","design":"Born to Fly","type":"Printed Hoodie","color":"White","price":"799","image":"Born to fly white front.png","image2":"Born to fly white back.png","categoryPage":"hoodie.html"},
-    {"product":"Dr Doom Hoodie","design":"Dr Doom","type":"Printed Hoodie","color":"Black","price":"799","image":"Dr Doom Front.png","image2":"Dr Doom Back.png","categoryPage":"hoodie.html"},
-    {"product":"Lost in Space Hoodie","design":"Lost in Space","type":"Printed Hoodie","color":"Navy","price":"749","image":"hoodie-black-front.png","image2":"Lost in space navy blye_back.png","categoryPage":"hoodie.html"},
-    {"product":"Unleash Greatness Hoodie","design":"Unleash Greatness","type":"Printed Hoodie","color":"Black","price":"749","image":"Unleash greatness black front.png","image2":"Unleash greatness black back.png","categoryPage":"hoodie.html"},
+    {"product":"Born to Fly Hoodie","design":"Born to Fly","type":"Printed Hoodie","color":"White","price":"999","image":"Born to fly white front.png","image2":"Born to fly white back.png","categoryPage":"hoodie.html"},
+    {"product":"Dr Doom Hoodie","design":"Dr Doom","type":"Printed Hoodie","color":"Black","price":"999","image":"Dr Doom Front.png","image2":"Dr Doom Back.png","categoryPage":"hoodie.html"},
+    {"product":"Lost in Space Hoodie","design":"Lost in Space","type":"Printed Hoodie","color":"Navy","price":"999","image":"hoodie-black-front.png","image2":"Lost in space navy blye_back.png","categoryPage":"hoodie.html"},
+    {"product":"Unleash Greatness Hoodie","design":"Unleash Greatness","type":"Printed Hoodie","color":"Black","price":"999","image":"Unleash greatness black front.png","image2":"Unleash greatness black back.png","categoryPage":"hoodie.html"},
      /* Plain hoodies */
-    {"product":"Navy Hoodie","type":"Hoodie","color":"Navy","price":"649","image":"hoodie-navy-blue-front.png","image2":"hoodie-navy-blue-back.png","categoryPage":"hoodie.html"},
-    {"product":"White Hoodie","type":"Hoodie","color":"White","price":"599","image":"hoodie-white-front.png","image2":"hoodie-white-back.png","categoryPage":"hoodie.html"},
-    {"product":"Black Hoodie","type":"Hoodie","color":"Black","price":"599","image":"hoodie-black-front.png","image2":"hoodie-black-back.png","categoryPage":"hoodie.html"},
-    {"product":"Off White Hoodie","type":"Hoodie","color":"Off White","price":"549","image":"hoodie-offwhite-front.png","image2":"hoodie-offwhite-back.png","categoryPage":"hoodie.html"},
-    {"product":"Grey Hoodie","type":"Hoodie","color":"Grey","price":"599","image":"hoodie-grey-front.png","image2":"hoodie-grey-back.png","categoryPage":"hoodie.html"},
-    {"product":"Maroon Hoodie","type":"Hoodie","color":"Maroon","price":"599","image":"hoodie-maroon-front.png","image2":"hoodie-maroon-back.png","categoryPage":"hoodie.html"},
-    {"product":"Red Hoodie","type":"Hoodie","color":"Red","price":"549","image":"hoodie-red-front.png","image2":"hoodie-red-back.png","categoryPage":"hoodie.html"},
+    {"product":"Navy Hoodie","type":"Hoodie","color":"Navy","price":"799","image":"hoodie-navy-blue-front.png","image2":"hoodie-navy-blue-back.png","categoryPage":"hoodie.html"},
+    {"product":"White Hoodie","type":"Hoodie","color":"White","price":"799","image":"hoodie-white-front.png","image2":"hoodie-white-back.png","categoryPage":"hoodie.html"},
+    {"product":"Black Hoodie","type":"Hoodie","color":"Black","price":"799","image":"hoodie-black-front.png","image2":"hoodie-black-back.png","categoryPage":"hoodie.html"},
+    {"product":"Off White Hoodie","type":"Hoodie","color":"Off White","price":"799","image":"hoodie-offwhite-front.png","image2":"hoodie-offwhite-back.png","categoryPage":"hoodie.html"},
+    {"product":"Grey Hoodie","type":"Hoodie","color":"Grey","price":"799","image":"hoodie-grey-front.png","image2":"hoodie-grey-back.png","categoryPage":"hoodie.html"},
+    {"product":"Maroon Hoodie","type":"Hoodie","color":"Maroon","price":"799","image":"hoodie-maroon-front.png","image2":"hoodie-maroon-back.png","categoryPage":"hoodie.html"},
+    {"product":"Red Hoodie","type":"Hoodie","color":"Red","price":"799","image":"hoodie-red-front.png","image2":"hoodie-red-back.png","categoryPage":"hoodie.html"},
      /* Oversized printed tees */
-    {"product":"Confidence","type":"Printed T-Shirt","color":"Off White","price":"549","image":"confidence-front-off-white.png","image2":"confidence-back-off-white.png","categoryPage":"oversized.html"},
-    {"product":"Explore Space Acid Wash","type":"Printed Oversized Tee","price":"679","color":"Acid Wash","image":"explore_space_front.jpg","image2":"explore_space_back.jpg","categoryPage":"printed.html"},
-    {"product":"Calm Acid Wash","type":"Printed Oversized Tee","price":"659","color":"Black","image":"Calm_acid_front.png","image2":"Calm_acid_back.png","categoryPage":"printed.html"},
-    {"product":"Conquer Acid Wash","type":"Printed Oversized Tee","price":"649","color":"Black","image":"Conquer_acid_front.png","image2":"Conquer_acid_back.png","categoryPage":"printed.html"},
-    {"product":"Spider Acid Wash","type":"Printed Oversized Tee","price":"669","color":"Black","image":"Spider_acid_front.png","image2":"Spider_acid_back.png","categoryPage":"printed.html"},
-    {"product":"Grace","type":"Printed T-Shirt","price":"599","color":"Red","image":"Grace_red_f.png","image2":"Grace_red_b.png","categoryPage":"printed.html"},
-    {"product":"Anime","type":"Printed T-Shirt","price":"579","color":"Black","image":"anime_b_f.png","image2":"anime_b_b.png","categoryPage":"printed.html"},
-    {"product":"Naruto","type":"Printed T-Shirt","price":"569","color":"White","image":"naruto_w_f.png","image2":"naruto_w_b.png","categoryPage":"printed.html"},
-    {"product":"One Piece","type":"Printed T-Shirt","price":"579","color":"White","image":"one_w_f.png","image2":"one_w_b.png","categoryPage":"printed.html"},
-    {"product":"Tanjiro","type":"Printed T-Shirt","price":"559","color":"White","image":"tanjiro_w_f.png","image2":"tanjiro_w_b.png","categoryPage":"printed.html"},
-    {"product":"Luffy","type":"Printed T-Shirt","price":"549","color":"Black","image":"luffy_b_f.png","image2":"luffy_b_b.png","categoryPage":"printed.html"},
-    {"product":"Justice","type":"Printed T-Shirt","price":"559","color":"Red","image":"Justice_r_f.png","image2":"Justice_r_b.png","categoryPage":"printed.html"},
-    {"product":"Porsche","type":"Printed T-Shirt","price":"569","color":"Black","image":"Porsche_black_front.png","image2":"Porsche_black_back.png","categoryPage":"printed.html"},
-    {"product":"Deadpool","type":"Printed T-Shirt","price":"599","color":"Black","image":"Deadpool-black-front.png","image2":"Deadpool-black-back.png","categoryPage":"printed.html"},
-    {"product":"Unseen","type":"Printed T-Shirt","color":"White","price":"549","image":"un_white_f.png","image2":"un_white_b.png","categoryPage":"printed.html"},
-    {"product":"Veiled Bloom","type":"Printed T-Shirt","color":"Royal Blue","price":"559","image":"veiled_blue_f.png","image2":"veiled_blue_b.png","categoryPage":"printed.html"},
-    {"product":"Dr Doom","type":"Printed Oversized Tee","price":"649","color":"Black","image":"Dr_Doom_Back.png","image2":"Dr_Doom_Front.png","categoryPage":"printed.html"},
+    {"product":"Confidence","type":"Printed T-Shirt","color":"Off White","price":"599","image":"confidence-front-off-white.png","image2":"confidence-back-off-white.png","categoryPage":"oversized.html"},
+    {"product":"Explore Space Acid Wash","type":"Printed Oversized Tee","price":"729","color":"Acid Wash","image":"explore_space_front.jpg","image2":"explore_space_back.jpg","categoryPage":"oversized.html"},
+    {"product":"Calm Acid Wash","type":"Printed Oversized Tee","price":"709","color":"Black","image":"Calm_acid_front.png","image2":"Calm_acid_back.png","categoryPage":"oversized.html"},
+    {"product":"Conquer Acid Wash","type":"Printed Oversized Tee","price":"699","color":"Black","image":"Conquer_acid_front.png","image2":"Conquer_acid_back.png","categoryPage":"oversized.html"},
+    {"product":"Spider Acid Wash","type":"Printed Oversized Tee","price":"719","color":"Black","image":"Spider_acid_front.png","image2":"Spider_acid_back.png","categoryPage":"oversized.html"},
+    {"product":"Grace","type":"Printed T-Shirt","price":"649","color":"Red","image":"Grace_red_f.png","image2":"Grace_red_b.png","categoryPage":"oversized.html"},
+    {"product":"Anime","type":"Printed T-Shirt","price":"629","color":"Black","image":"anime_b_f.png","image2":"anime_b_b.png","categoryPage":"oversized.html"},
+    {"product":"Naruto","type":"Printed T-Shirt","price":"619","color":"White","image":"naruto_w_f.png","image2":"naruto_w_b.png","categoryPage":"oversized.html"},
+    {"product":"One Piece","type":"Printed T-Shirt","price":"629","color":"White","image":"one_w_f.png","image2":"one_w_b.png","categoryPage":"oversized.html"},
+    {"product":"Tanjiro","type":"Printed T-Shirt","price":"609","color":"White","image":"tanjiro_w_f.png","image2":"tanjiro_w_b.png","categoryPage":"oversized.html"},
+    {"product":"Luffy","type":"Printed T-Shirt","price":"599","color":"Black","image":"luffy_b_f.png","image2":"luffy_b_b.png","categoryPage":"oversized.html"},
+    {"product":"Justice","type":"Printed T-Shirt","price":"609","color":"Red","image":"Justice_r_f.png","image2":"Justice_r_b.png","categoryPage":"oversized.html"},
+    {"product":"Porsche","type":"Printed T-Shirt","price":"619","color":"Black","image":"Porsche_black_front.png","image2":"Porsche_black_back.png","categoryPage":"oversized.html"},
+    {"product":"Deadpool","type":"Printed T-Shirt","price":"649","color":"Black","image":"Deadpool-black-front.png","image2":"Deadpool-black-back.png","categoryPage":"oversized.html"},
+    {"product":"Unseen","type":"Printed T-Shirt","color":"White","price":"599","image":"un_white_f.png","image2":"un_white_b.png","categoryPage":"oversized.html"},
+    {"product":"Veiled Bloom","type":"Printed T-Shirt","color":"Royal Blue","price":"609","image":"veiled_blue_f.png","image2":"veiled_blue_b.png","categoryPage":"oversized.html"},
+    {"product":"Dr Doom","type":"Printed Oversized Tee","price":"649","color":"Black","image":"Dr_Doom_Back.png","image2":"Dr_Doom_Front.png","categoryPage":"oversized.html"},
     /* Regular fit printed tees */
-    {"product": "Snake Skull", "type": "Printed Regular T-Shirt", "color": "Black", "price": "349", "image": "regular-snake-skull-black-front.png", "image2": "regular-black-back.png", "categoryPage": "printed.html"},
-    {"product": "Insane", "type": "Printed Regular T-Shirt", "color": "Maroon", "price": "349", "image": "regular-insane-maroon-front.png", "image2": "regular-maroon-back.png", "categoryPage": "printed.html"},
-    {"product": "Fatality", "type": "Printed Regular T-Shirt", "color": "Black", "price": "369", "image": "regular-fatality-black-front.png", "image2": "regular-black-back.png", "categoryPage": "printed.html"},
-    {"product": "Fly High", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-fly-high-black-front.png", "image2": "regular-black-back.png", "categoryPage": "printed.html"},
-    {"product": "It's Part of the Process", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-part-of-the-process-black-front.png", "image2": "regular-black-back.png", "categoryPage": "printed.html"},
-    {"product": "Seedhe Maut", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-seedhe-maut-black-front.png", "image2": "regular-black-back.png", "categoryPage": "printed.html"},
-    {"product": "Let Me Distract You", "type": "Printed Regular T-Shirt", "color": "Army Green", "price": "399", "image": "Let-me-distract-you-front.png", "image2": "Army-green-back.png", "categoryPage": "printed.html"},
-    {"product": "Owl Glass Art", "type": "Printed Regular T-Shirt", "color": "Army Green", "price": "449", "image": "Army-green-front.png", "image2": "Owl-glass-art.png", "categoryPage": "printed.html"},
-    {"product": "Make It Real", "type": "Printed Regular T-Shirt", "color": "Black", "price": "429", "image": "regular-make-it-real-black-front.png", "image2": "regular-black-back.png", "categoryPage": "printed.html"},
-    {"product": "Snake", "type": "Printed Regular T-Shirt", "color": "Black", "price": "429", "image": "regular-snake-black-front.png", "image2": "regular-black-back.png", "categoryPage": "printed.html"},
-    {"product": "Lost Garden", "type": "Printed Regular T-Shirt", "color": "Black", "price": "429", "image": "regular-lost-garden-black-front.png", "image2": "regular-black-back.png", "categoryPage": "printed.html"},
-    {"product": "Japan Art", "type": "Printed Regular T-Shirt", "color": "Maroon", "price": "449", "image": "regular-japan-art-maroon-front.png", "image2": "regular-maroon-back.png", "categoryPage": "printed.html"},
-    {"product": "Valley", "type": "Printed Regular T-Shirt", "color": "White", "price": "499", "image": "regular-valley-white-front.png", "image2": "regular-white-back.png", "categoryPage": "printed.html"},
-    {"product": "Cathedral", "type": "Printed Regular T-Shirt", "color": "White", "price": "499", "image": "regular-cathedral-front.png", "image2": "regular-white-back.png", "categoryPage": "printed.html"},
-    {"product":"Self Love","type":"Printed Crop Top","color":"Black","price":"449","image":"Self Love Black Crop Top-front.jpeg","image2":"Self Love Black Crop Top-back.jpeg","categoryPage":"croptop.html"},
-    {"product":"Bloom and Shine","type":"Printed Crop Top","color":"Black","price":"459","image":"Bloom and Shine Black Crop Top-front.jpeg","image2":"Bloom and Shine Black Crop Top-back.jpeg","categoryPage":"croptop.html"},
-    {"product":"Glorious Butterfly","type":"Printed Crop Top","color":"White","price":"439","image":"Glorious Butterfly White Crop Top-front.jpeg","image2":"Glorious Butterfly White Crop Top-back.jpeg","categoryPage":"croptop.html"},
-    {"product":"Stay Cool","type":"Printed Crop Top","color":"Black","price":"439","image":"Stay Cool Black Crop Top-front.jpeg","image2":"Stay Cool Black Crop Top-back.jpeg","categoryPage":"croptop.html"},
-    {"product":"Vintage","type":"Printed Crop Top","color":"White","price":"449","image":"Vintage White Crop Top-front.jpeg","image2":"Vintage White Crop Top-back.jpeg","categoryPage":"croptop.html"}
+    {"product": "Snake Skull", "type": "Printed Regular T-Shirt", "color": "Black", "price": "349", "image": "regular-snake-skull-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "Insane", "type": "Printed Regular T-Shirt", "color": "Maroon", "price": "349", "image": "regular-insane-maroon-front.png", "image2": "regular-maroon-back.png", "categoryPage": "regular.html"},
+    {"product": "Fatality", "type": "Printed Regular T-Shirt", "color": "Black", "price": "369", "image": "regular-fatality-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "Fly High", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-fly-high-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "It's Part of the Process", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-part-of-the-process-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "Seedhe Maut", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-seedhe-maut-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "Let Me Distract You", "type": "Printed Regular T-Shirt", "color": "Army Green", "price": "399", "image": "Let-me-distract-you-front.png", "image2": "Army-green-back.png", "categoryPage": "regular.html"},
+    {"product": "Owl Glass Art", "type": "Printed Regular T-Shirt", "color": "Army Green", "price": "449", "image": "Army-green-front.png", "image2": "Owl-glass-art.png", "categoryPage": "regular.html"},
+    {"product": "Make It Real", "type": "Printed Regular T-Shirt", "color": "Black", "price": "429", "image": "regular-make-it-real-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "Snake", "type": "Printed Regular T-Shirt", "color": "Black", "price": "429", "image": "regular-snake-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "Lost Garden", "type": "Printed Regular T-Shirt", "color": "Black", "price": "429", "image": "regular-lost-garden-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "Japan Art", "type": "Printed Regular T-Shirt", "color": "Maroon", "price": "449", "image": "regular-japan-art-maroon-front.png", "image2": "regular-maroon-back.png", "categoryPage": "regular.html"},
+    {"product": "Valley", "type": "Printed Regular T-Shirt", "color": "White", "price": "499", "image": "regular-valley-white-front.png", "image2": "regular-white-back.png", "categoryPage": "regular.html"},
+    {"product": "Cathedral", "type": "Printed Regular T-Shirt", "color": "White", "price": "499", "image": "regular-cathedral-front.png", "image2": "regular-white-back.png", "categoryPage": "regular.html"},
+    {"product":"Self Love","type":"Printed Crop Top","color":"Black","price":"469","image":"Self Love Black Crop Top-front.jpeg","image2":"Self Love Black Crop Top-back.jpeg","categoryPage":"croptop.html"},
+    {"product":"Bloom and Shine","type":"Printed Crop Top","color":"Black","price":"469","image":"Bloom and Shine Black Crop Top-front.jpeg","image2":"Bloom and Shine Black Crop Top-back.jpeg","categoryPage":"croptop.html"},
+    {"product":"Glorious Butterfly","type":"Printed Crop Top","color":"White","price":"469","image":"Glorious Butterfly White Crop Top-front.jpeg","image2":"Glorious Butterfly White Crop Top-back.jpeg","categoryPage":"croptop.html"},
+    {"product":"Stay Cool","type":"Printed Crop Top","color":"Black","price":"469","image":"Stay Cool Black Crop Top-front.jpeg","image2":"Stay Cool Black Crop Top-back.jpeg","categoryPage":"croptop.html"},
+    {"product":"Vintage","type":"Printed Crop Top","color":"White","price":"469","image":"Vintage White Crop Top-front.jpeg","image2":"Vintage White Crop Top-back.jpeg","categoryPage":"croptop.html"}
   ];
 
   /* prices.js has the final say on every price */
@@ -916,7 +919,7 @@
     const collections = [
       {name:'Polos', href:'polo.html', note:'Collar tees', keys:'polo polos collar'},
       {name:'Oversized', href:'oversized.html', note:'Plain drop-shoulder tees', keys:'oversized plain drop shoulder'},
-      {name:'Printed', href:'printed.html', note:'Graphic, anime and regular fit tees', keys:'printed graphic anime regular tee tees'},
+      {name:'Printed', href:'oversized.html', note:'Graphic, anime and regular fit tees', keys:'printed graphic anime regular tee tees'},
       {name:'Full Sleeves', href:'fullsleeves.html', note:'Waffle knit and raglan tees', keys:'full sleeve sleeves waffle knit raglan contrast sleeve sleeves printed tee tees'},
       {name:'Hoodies', href:'hoodie.html', note:'Plain and printed heavy-weight hoodies', keys:'hoodie hoodies printed'},
       {name:'Shirts', href:'shirt.html', note:'Boxy-fit shirts', keys:'shirt shirts boxy'}

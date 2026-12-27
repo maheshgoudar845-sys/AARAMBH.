@@ -1,3 +1,4 @@
+    .nav-links a:hover{color:var(--text)}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -382,11 +383,11 @@
       { color: 'Pink', hex: '#ef9db5', tint: '239,157,181', image: 'Boxy fit Shirts-front.jpeg', image2: 'Boxy fit Shirts-back.jpeg', pImage: 'Boxy Pink Shirt-front.jpeg', pImage2: 'Boxy Pink Shirt-back.jpeg', badge: 'New' }
     ];
     const TYPE_NAME = 'Boxy Shirt';
-    const PRICE_BACKUP = { 'Red': 689, 'Blue': 699, 'Pink': 689 };
+    const PRICE_BACKUP = { 'Red': 749, 'Blue': 749, 'Pink': 749 };
 
     function priceOf(color) {
       try { if (window.AARAMBH_PRICES) { const v = window.AARAMBH_PRICES.get(TYPE_NAME, color + ' Boxy Shirt', color); if (v != null) return v; } } catch (e) {}
-      return PRICE_BACKUP[color] || 689;
+      return PRICE_BACKUP[color] || 749;
     }
     ITEMS.forEach((h, n) => { h.name = h.color + ' Boxy Shirt'; h.price = priceOf(h.color); h.order = n + 1; });
 

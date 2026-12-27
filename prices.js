@@ -17,29 +17,29 @@
   /* ================= EDIT PRICES HERE ================= */
   var PRICE_TABLE = {
     polo: {
-      base: 389,
-      colors: { /* 'Black': 429, 'Maroon': 419 */ }
+      base: 449,
+      colors: { /* 'Black': 449, 'Maroon': 449 */ }
     },
     oversized: {
-      base: 399,
+      base: 449,
       colors: {
-        'Royal Blue': 399,
-        'Aqua/Sky Blue': 389,
-        'Beige': 385,
-        'White': 380,
-        'Black': 399,
-        'Army Green': 392,
-        'Lavender': 385,
-        'Red': 389,
-        'Pink': 380
+        'Royal Blue': 449,
+        'Aqua/Sky Blue': 449,
+        'Beige': 449,
+        'White': 449,
+        'Black': 449,
+        'Army Green': 449,
+        'Lavender': 449,
+        'Red': 449,
+        'Pink': 449
       }
     },
     shirt: {
-      base: 689,
+      base: 749,
       colors: {
-        'Red': 689,
-        'Blue': 699,
-        'Pink': 689
+        'Red': 749,
+        'Blue': 749,
+        'Pink': 749
       }
     },
     /* Raglan tees are priced by design. Short name, full name and the
@@ -75,65 +75,66 @@
       designColors: { /* 'Mentality|White': 769 */ }
     },
     hoodie: {
-      base: 599,
+      base: 799,
       /* Printed hoodies are priced by design (the same price for every colour of that design).
          Both the short design name and the full product name are listed, because the hoodie
          page card shows the short name and the product page uses the full name.
          EVERY printed hoodie design must be listed here, otherwise it falls back to its colour price. */
       designs: {
-        'Born to Fly': 799,
-        'Born to Fly Hoodie': 799,
-        'Dr Doom': 799,
-        'Dr Doom Hoodie': 799,
-        'Lost in Space': 749,
-        'Lost in Space Hoodie': 749,
-        'Unleash Greatness': 749,
-        'Unleash Greatness Hoodie': 749
+        'Born to Fly': 999,
+        'Born to Fly Hoodie': 999,
+        'Dr Doom': 999,
+        'Dr Doom Hoodie': 999,
+        'Lost in Space': 999,
+        'Lost in Space Hoodie': 999,
+        'Unleash Greatness': 999,
+        'Unleash Greatness Hoodie': 999
       },
       /* Plain hoodies are priced by colour */
       colors: {
-        'Navy': 649,
-        'White': 599,
-        'Black': 599,
-        'Off White': 549,
-        'Gray': 599,
-        'Grey': 599,
-        'Maroon': 599,
-        'Red': 549
+        'Navy': 799,
+        'White': 799,
+        'Black': 799,
+        'Off White': 799,
+        'Gray': 799,
+        'Grey': 799,
+        'Maroon': 799,
+        'Red': 799
       }
     },
     crop: {
-      base: 449,
+      base: 469,
       designs: {
-        'Self Love': 449,
-        'Bloom and Shine': 459,
-        'Glorious Butterfly': 439,
-        'Stay Cool': 439,
-        'Vintage': 449
+        'Self Love': 469,
+        'Bloom and Shine': 469,
+        'Glorious Butterfly': 469,
+        'Stay Cool': 469,
+        'Vintage': 469
       },
-      designColors: { /* 'Vintage|Red': 369 */ }
+      designColors: { /* 'Vintage|Red': 469 */ }
     },
     printed: {
-      base: 549,
+      base: 599,
       designs: {
-        'Unseen': 549,
-        'Veiled Bloom': 559,
-        'Luffy': 549,
-        'Justice': 559,
-        'Porsche': 569,
-        'Grace': 599,
-        'Anime': 579,
-        'Naruto': 569,
-        'One Piece': 579,
-        'Tanjiro': 559,
-        'Deadpool': 599,
+        'Unseen': 599,
+        'Veiled Bloom': 609,
+        'Luffy': 599,
+        'Justice': 609,
+        'Porsche': 619,
+        'Grace': 649,
+        'Anime': 629,
+        'Naruto': 619,
+        'One Piece': 629,
+        'Tanjiro': 609,
+        'Deadpool': 649,
         'Striker 7': 499,
         'Cristiano Ronaldo': 499,
-        'Calm Acid Wash': 659,
-        'Conquer Acid Wash': 649,
-        'Spider Acid Wash': 669,
-        'Explore Space Acid Wash': 679,
-        'Dr Doom': 549,
+        'Calm Acid Wash': 709,
+        'Conquer Acid Wash': 699,
+        'Spider Acid Wash': 719,
+        'Explore Space Acid Wash': 729,
+        'Confidence': 599,
+        'Dr Doom': 649,
         /* Regular fit printed tees */
         'Snake Skull': 349,
         'Insane': 349,
@@ -146,7 +147,7 @@
         'Lost Garden': 429,
         'Japan Art': 449,
         'Valley': 499,
-        'Cathedral': 449,
+        'Cathedral': 499,
         'Let-me-distract-you': 399,
         'Owl-glass-art': 449
       },
@@ -203,6 +204,8 @@
   var PRICES = {
     unseen: get('Printed T-Shirt', 'Unseen', 'White'),
     veiled: get('Printed T-Shirt', 'Veiled Bloom', 'Royal Blue'),
+    spider: get('Printed Oversized Tee', 'Spider Acid Wash', 'Default'),
+    luffy: get('Printed T-Shirt', 'Luffy', 'Default'),
     polo: get('Polo', 'Polo T-Shirt', 'White'),
     oversized_royal_blue: get('Oversized', 'Royal Blue Oversized Tee', 'Royal Blue'),
     shirt_red_boxy: get('Boxy Shirt', 'Red Boxy Shirt', 'Red'),

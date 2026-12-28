@@ -494,7 +494,7 @@
     };
 
     function sanitizeItem(item) {
-      const product = String(item.product || 'Product').slice(0, 80);
+      const product = String(item.product || 'Product').slice(0, 80).replace(/^Its Part of the Process$/i, "It's Part of the Process");
       const known = PRICE_BY_NAME[product.trim().toLowerCase()];
       let price = known != null ? known : Number(item.price);
       if (!isFinite(price) || price < 0) price = 0;
@@ -714,7 +714,7 @@
     // Oversized tees = plain oversized + printed oversized. Printed regular fit and crop tops do not count.
     // This reads the item "type" text, so regular fit items must have "regular" in their type.
     function isBundleItem(i) {
-      return /oversized/i.test(i.type) || (/printed/i.test(i.type) && !/regular|crop/i.test(i.type));
+      return /oversized/i.test(i.type) || (/printed/i.test(i.type) && !/regular|crop|raglan|hoodie/i.test(i.type));
     }
 
     function calcPricing() {

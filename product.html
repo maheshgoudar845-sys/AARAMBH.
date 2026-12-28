@@ -336,7 +336,7 @@
     'explore_space_back.jpg':['Explore-space-black-back.png'],
     'Lost in space navy blye back.png':['Lost in space navy blye_back.png'],
     'Lost in space navy blye_back.png':['Lost in space navy blye back.png'],
-    'regular-part-of-the-process-black-front.png':['regular-black-front.png'],
+    'regular-black-front.png':['regular-black-front.png'],
     'Grace-red-front.png':['Grace_red_f.png'], 'Grace-red-back.png':['Grace_red_b.png'],
     'Grace-white-front.png':['Grace_white_f.png'], 'Grace-white-back.png':['Grace_white_b.png'],
     'Grace-black-front.png':['Grace_black_f.jpeg'], 'Grace-black-back.png':['Grace_black_b.jpeg'],
@@ -382,7 +382,7 @@
   const cleanText = v => String(v || '').replace(/[<>"'`]/g, '').slice(0, 300);
   const cleanImage = v => { const s = cleanText(v).trim(); return /^(?:[a-z][a-z0-9+.-]*:|\/\/|\\)/i.test(s) ? '' : s; };
   const productData = {
-    product: cleanText(qs.get('product')) || 'AARAMBH Product',
+    product: (cleanText(qs.get('product')) || 'AARAMBH Product').replace(/^Its Part of the Process$/, "It's Part of the Process"),
     type: cleanText(qs.get('type')) || 'Apparel',
     color: cleanText(qs.get('color')) || 'Default',
     price: Number(qs.get('price')) || 0,
@@ -499,7 +499,7 @@
     'Justice': [{color:'Red',image:'Justice-red-front.png',image2:'Justice-r-back.png'},{color:'White',image:'Justice-white-front.png',image2:'Justice-white-back.png'}],
     'Porsche': [{color:'Black',image:'Porsche-black-front.png',image2:'Porsche-black-back.png'},{color:'Red',image:'Porsche-red-front.png',image2:'Porsche-red-back.png'}],
     'Deadpool': [{color:'Black',image:'Deadpool-black-front.png',image2:'Deadpool-black-back.png'},{color:'Off White',image:'Deadpool-offwhite-front.png',image2:'Deadpool-offwhite-back.png'},{color:'White',image:'Deadpool-white-front.png',image2:'Deadpool-white-back.png'}],
-    'Explore Space Acid Wash': [{color:'Acid Wash',hex:'linear-gradient(135deg,#9fb0bf 0%,#59667a 48%,#c3ccd6 100%)',image:'Explore-space-black-front.png',image2:'Explore-space-black-back.png'},{color:'Blue',hex:'#1a3fa0',image:'Explore-space-blue-front.jpg',image2:'Explore-space-blue-back.jpg'}],    'Calm Acid Wash': [{color:'Black',image:'Calm_acid_front.png',image2:'Calm_acid_back.png'}],
+    'Explore Space Acid Wash': [{color:'Acid Wash',hex:'linear-gradient(135deg,#9fb0bf 0%,#59667a 48%,#c3ccd6 100%)',image:'Explore-space-black-front.png',image2:'Explore-space-black-back.png'},{color:'Blue',hex:'#1a3fa0',image:'Explore-space-blue-front.png',image2:'Explore-space-blue-back.png'}],    'Calm Acid Wash': [{color:'Black',image:'Calm_acid_front.jpeg',image2:'Calm_acid_back.jpeg'}],
     'Conquer Acid Wash': [{color:'Black',image:'Conquer_acid_front.png',image2:'Conquer_acid_back.png'}],
     'Spider Acid Wash': [{color:'Black',image:'Spider_acid_front.png',image2:'Spider_acid_back.png'}],
     /* Dr Doom: the two files are named the other way round, so Back.png is the front view and Front.png is the back view */
@@ -750,7 +750,7 @@
      /* Oversized plain tees */
     {"product":"Red Boxy Shirt","type":"Boxy Shirt","color":"Red","price":"749","image":"Boxy Red Shirt-front.jpeg","image2":"Boxy Red Shirt-back.jpeg","categoryPage":"shirt.html"},
     {"product":"Blue Boxy Shirt","type":"Boxy Shirt","color":"Blue","price":"749","image":"Boxy Blue Shirt-front.jpeg","image2":"Boxy Blue Shirt-back.jpeg","categoryPage":"shirt.html"},
-    {"product":"Pink Boxy Shirt","type":"Boxy Shirt","color":"Pink","price":"749","image":"Boxy Pink Shirt-front.jpeg","image2":"Boxy Pink Shirt-back.jpeg","categoryPage":"shirt.html"},
+    {"product":"Pink Boxy Shirt","type":"Boxy Shirt","color":"Pink","price":"749","image":"pink_boxy.jpeg","image2":"Boxy fit Shirts-back.jpeg","categoryPage":"shirt.html"},
     {"product":"Polo T-Shirt","type":"Polo","color":"White","price":"449","image":"POLO-WHITE-FRONT.png","image2":"POLO-WHITE-BACK.png","categoryPage":"polo.html"},
     {"product":"Royal Blue Oversized Tee","type":"Oversized","color":"Royal Blue","price":"449","image":"ROYAL_BLUE_FRONT.png","image2":"ROYAL_BLUE_BACK.png","categoryPage":"oversized.html"},
     {"product":"Aqua/Sky Blue Oversized Tee","type":"Oversized","color":"Aqua/Sky Blue","price":"449","image":"SKY_BLUE_FRONT.png","image2":"SKY_BLUE_BACK.png","categoryPage":"oversized.html"},
@@ -789,7 +789,7 @@
      /* Oversized printed tees */
     {"product":"Confidence","type":"Printed T-Shirt","color":"Off White","price":"599","image":"confidence-front-off-white.png","image2":"confidence-back-off-white.png","categoryPage":"oversized.html"},
     {"product":"Explore Space Acid Wash","type":"Printed Oversized Tee","price":"729","color":"Acid Wash","image":"explore_space_front.jpg","image2":"explore_space_back.jpg","categoryPage":"oversized.html"},
-    {"product":"Calm Acid Wash","type":"Printed Oversized Tee","price":"709","color":"Black","image":"Calm_acid_front.png","image2":"Calm_acid_back.png","categoryPage":"oversized.html"},
+    {"product":"Calm Acid Wash","type":"Printed Oversized Tee","price":"709","color":"Black","image":"Calm_acid_front.jpeg","image2":"Calm_acid_back.jpeg","categoryPage":"oversized.html"},
     {"product":"Conquer Acid Wash","type":"Printed Oversized Tee","price":"699","color":"Black","image":"Conquer_acid_front.png","image2":"Conquer_acid_back.png","categoryPage":"oversized.html"},
     {"product":"Spider Acid Wash","type":"Printed Oversized Tee","price":"719","color":"Black","image":"Spider_acid_front.png","image2":"Spider_acid_back.png","categoryPage":"oversized.html"},
     {"product":"Grace","type":"Printed T-Shirt","price":"649","color":"Red","image":"Grace_red_f.png","image2":"Grace_red_b.png","categoryPage":"oversized.html"},
@@ -809,7 +809,7 @@
     {"product": "Insane", "type": "Printed Regular T-Shirt", "color": "Maroon", "price": "349", "image": "regular-insane-maroon-front.png", "image2": "regular-maroon-back.png", "categoryPage": "regular.html"},
     {"product": "Fatality", "type": "Printed Regular T-Shirt", "color": "Black", "price": "369", "image": "regular-fatality-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
     {"product": "Fly High", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-fly-high-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
-    {"product": "It's Part of the Process", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-part-of-the-process-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
+    {"product": "It's Part of the Process", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
     {"product": "Seedhe Maut", "type": "Printed Regular T-Shirt", "color": "Black", "price": "399", "image": "regular-seedhe-maut-black-front.png", "image2": "regular-black-back.png", "categoryPage": "regular.html"},
     {"product": "Let Me Distract You", "type": "Printed Regular T-Shirt", "color": "Army Green", "price": "399", "image": "Let-me-distract-you-front.png", "image2": "Army-green-back.png", "categoryPage": "regular.html"},
     {"product": "Owl Glass Art", "type": "Printed Regular T-Shirt", "color": "Army Green", "price": "449", "image": "Army-green-front.png", "image2": "Owl-glass-art.png", "categoryPage": "regular.html"},
@@ -1220,304 +1220,4 @@
     real.forEach(function (sw) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'tryon-swatch' + (sw.classList.contains('active') ? ' active' : '');
-      b.style.background = sw.style.background; b.title = sw.title; b.setAttribute('aria-label', 'Try ' + sw.title);
-      b.addEventListener('click', function () {
-        sw.click();
-        setTimeout(function () { buildSwatches(); loadGarment(); }, 30);
-      });
-      wrap.appendChild(b);
-    });
-  }
-
-  function setSide(n) {
-    side = n;
-    g('tryFront').classList.toggle('active', n === 0);
-    g('tryBack').classList.toggle('active', n === 1);
-    loadGarment();
-  }
-
-  function openModal() {
-    ov.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    if (!g('tryWork').hidden) { buildSwatches(); loadGarment(); }
-  }
-  function closeModal() { ov.classList.remove('open'); document.body.style.overflow = ''; }
-
-  tryBtn.addEventListener('click', openModal);
-  g('tryClose').addEventListener('click', closeModal);
-  ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
-
-  g('tryFile').addEventListener('change', function (e) {
-    var f = e.target.files && e.target.files[0];
-    if (!f) return;
-    var url = URL.createObjectURL(f);
-    photo.onload = function () {
-      stage.style.setProperty('--ar', photo.naturalWidth / photo.naturalHeight);
-      g('tryDrop').hidden = true;
-      g('tryWork').hidden = false;
-      side = 0; g('tryFront').classList.add('active'); g('tryBack').classList.remove('active');
-      reset(); buildSwatches(); loadGarment();
-    };
-    photo.src = url;
-  });
-  g('tryChange').addEventListener('click', function () {
-    g('tryFile').value = '';
-    g('tryWork').hidden = true;
-    g('tryDrop').hidden = false;
-  });
-  g('tryFront').addEventListener('click', function () { setSide(0); });
-  g('tryBack').addEventListener('click', function () { setSide(1); });
-  g('tryReset').addEventListener('click', reset);
-  g('trySize').addEventListener('input', function () { st.sc = Number(this.value) / 100; apply(); });
-  g('tryRot').addEventListener('input', function () { st.rot = Number(this.value); apply(); });
-  g('tryCart').addEventListener('click', function () {
-    var b = q('#addCartDesktop'); closeModal(); if (b) b.click();
-  });
-
-  /* drag with one finger, pinch/rotate with two, mouse wheel to resize */
-  var ptrs = {}, start = null;
-  function pts() { return Object.keys(ptrs).map(function (k) { return ptrs[k]; }); }
-  function snap() {
-    var a = pts(), r = stage.getBoundingClientRect();
-    if (a.length === 1) start = { t: 1, x: a[0].x, y: a[0].y, cx: st.cx, cy: st.cy, r: r };
-    else if (a.length >= 2) {
-      var dx = a[1].x - a[0].x, dy = a[1].y - a[0].y;
-      start = { t: 2, d: Math.hypot(dx, dy) || 1, a: Math.atan2(dy, dx), sc: st.sc, rot: st.rot };
-    } else start = null;
-  }
-  stage.addEventListener('pointerdown', function (e) {
-    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
-    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-    snap();
-  });
-  stage.addEventListener('pointermove', function (e) {
-    if (!ptrs[e.pointerId] || !start) return;
-    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
-    var a = pts();
-    if (start.t === 1 && a.length === 1) {
-      st.cx = Math.min(1.2, Math.max(-0.2, start.cx + (a[0].x - start.x) / start.r.width));
-      st.cy = Math.min(1.2, Math.max(-0.2, start.cy + (a[0].y - start.y) / start.r.height));
-    } else if (start.t === 2 && a.length >= 2) {
-      var dx = a[1].x - a[0].x, dy = a[1].y - a[0].y;
-      st.sc = Math.min(1.4, Math.max(0.2, start.sc * Math.hypot(dx, dy) / start.d));
-      st.rot = Math.min(30, Math.max(-30, start.rot + (Math.atan2(dy, dx) - start.a) * 180 / Math.PI));
-    }
-    apply();
-  });
-  function up(e) { delete ptrs[e.pointerId]; snap(); }
-  stage.addEventListener('pointerup', up);
-  stage.addEventListener('pointercancel', up);
-  stage.addEventListener('wheel', function (e) {
-    e.preventDefault();
-    st.sc = Math.min(1.4, Math.max(0.2, st.sc * (e.deltaY < 0 ? 1.06 : 0.94)));
-    apply();
-  }, { passive: false });
-
-  /* save the finished look as an image */
-  g('trySave').addEventListener('click', function () {
-    try {
-      var s = Math.min(1, 1400 / Math.max(photo.naturalWidth, photo.naturalHeight));
-      var W = Math.round(photo.naturalWidth * s), H = Math.round(photo.naturalHeight * s);
-      var c = document.createElement('canvas'); c.width = W; c.height = H;
-      var x = c.getContext('2d');
-      x.drawImage(photo, 0, 0, W, H);
-      var gw = st.sc * W, gh = gw * garment.naturalHeight / garment.naturalWidth;
-      x.save();
-      x.translate(st.cx * W, st.cy * H);
-      x.rotate(st.rot * Math.PI / 180);
-      x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = W * 0.012; x.shadowOffsetY = W * 0.006;
-      x.drawImage(garment, -gw / 2, -gh / 2, gw, gh);
-      x.restore();
-      x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 6;
-      x.fillStyle = '#fff'; x.font = '700 ' + Math.round(W * 0.04) + 'px sans-serif';
-      x.fillText('AARAMBH', W * 0.04, H - W * 0.04);
-      c.toBlob(function (b) {
-        if (!b) { alert('Could not save the image. Please take a screenshot instead.'); return; }
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(b); a.download = 'AARAMBH-try-on.png';
-        document.body.appendChild(a); a.click(); a.remove();
-      }, 'image/png');
-    } catch (err) {
-      alert('Could not save the image. Please take a screenshot instead.');
-    }
-  });
-
-  apply();
-})();
-</script>
-
-<!-- ===== Desktop layout fixes (Try On, Size Advisor) + AI try-on result styles. Keep this block AFTER the scripts above. ===== -->
-<style>
-  .wrap > .gallery, .wrap > .info { min-width: 0; }
-  .info > * { max-width: 100%; }
-  .tryon-btn, .ex-box, .buy-row, .price-card, .details-grid { width: 100%; box-sizing: border-box; }
-
-  @media (min-width: 861px) { .gallery { top: 120px; } }
-
-  /* Phones and tablets (touch screens), including Chrome's "Desktop site" mode: always one stacked column that fits the screen */
-  .tryon-modal, .sa-sheet { max-width: calc(100vw - 24px); box-sizing: border-box; overflow-x: hidden; }
-  .tryon-overlay, .sa-overlay { overflow-x: hidden; }
-  .tryon-stage { max-width: 100%; }
-  #tryWork > .ai-btn { margin-top: 14px; }
-  #tryWork > .tryon-actions { margin-bottom: 14px; }
-
-
-  @media (min-width: 900px) and (pointer: fine) {
-    /* Try On: wide, two columns (photo left, controls right) */
-    .tryon-modal { max-width: 940px; padding: 24px; }
-    #tryWork:not([hidden]) {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      column-gap: 24px;
-      align-content: start;
-    }
-    #tryWork > #tryStage { grid-column: 1; grid-row: 1 / span 8; align-self: start; width: min(100%, calc(76vh * var(--ar, .75))); margin: 0; }
-    #tryWork > :not(#tryStage) { grid-column: 2; }
-    .tryon-drop { padding: 70px 24px; }
-
-    /* Size Advisor: wide, two columns */
-    .sa-sheet { max-width: 760px; padding: 26px 28px 20px; }
-    #saS1:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
-    #saS1 > .sa-h, #saS1 > .sa-sub, #saS1 > .sa-tabs, #saS1 > .sa-live { grid-column: 1 / -1; }
-    #saS2:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
-    #saS2 > .sa-h, #saS2 > .sa-sub { grid-column: 1 / -1; }
-    #saS3:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
-    #saS3 > .sa-title, #saS3 > .sa-ring, #saS3 > .sa-msg { grid-column: 1; }
-    #saS3 > .sa-rows { grid-column: 2; grid-row: 1 / span 3; }
-    #saS3 > .sa-chips, #saS3 > .sa-you, #saS3 > .sa-note { grid-column: 1 / -1; }
-  }
-
-  /* AI try-on result */
-  .ai-btn { width: 100%; height: 50px; margin: 0 0 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; font-family: "Syne", sans-serif; font-weight: 700; font-size: .95rem; letter-spacing: .5px; cursor: pointer; transition: .2s; }
-  .ai-btn:hover { transform: translateY(-2px); }
-  .ai-btn:disabled { opacity: .6; cursor: wait; transform: none; }
-  .ai-status { color: var(--muted); font-size: .84rem; line-height: 1.5; margin: 0 0 10px; }
-  .ai-status.err { color: #ff8a7a; }
-  .ai-result[hidden] { display: none; }
-  .ai-result img { width: 100%; border-radius: 12px; display: block; margin-bottom: 10px; background: #0b0b13; }
-  .ai-result .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .ai-result .row button { flex: 1 1 30%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; font-family: "DM Sans", sans-serif; font-weight: 600; font-size: .82rem; }
-  .ai-result .row .primary { background: var(--accent); border-color: var(--accent); font-family: "Syne", sans-serif; font-weight: 700; }
-</style>
-
-<!-- ===== AI "Generate my look" (calls your Render server) ===== -->
-<script>
-(function () {
-  'use strict';
-  /* Your Render server address (the same one order.html uses), with no slash at the end. */
-  var API_BASE = 'https://aarambh-api-plri.onrender.com';
-
-  var $ = function (id) { return document.getElementById(id); };
-  var work = $('tryWork');
-  if (!work || !$('tryPhoto')) return;
-
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'ai-btn';
-  btn.id = 'aiGen';
-  btn.textContent = 'GENERATE MY LOOK (AI)';
-
-  var status = document.createElement('p');
-  status.className = 'ai-status';
-  status.id = 'aiStatus';
-  status.textContent = 'Creates a realistic photo of you wearing this exact product. Takes about 30 to 90 seconds.';
-
-  var result = document.createElement('div');
-  result.className = 'ai-result';
-  result.id = 'aiResult';
-  result.hidden = true;
-  result.innerHTML = '<img id="aiImg" alt="You wearing AARAMBH">' +
-    '<div class="row"><button type="button" id="aiSave">Save look</button><button type="button" id="aiAgain">Try again</button>' +
-    '<button type="button" class="primary" id="aiCart" style="flex-basis:100%;">ADD TO CART</button></div>';
-
-  work.appendChild(btn);
-  work.appendChild(status);
-  work.appendChild(result);
-
-  function prepPhoto() {
-    var p = $('tryPhoto');
-    var s = Math.min(1, 1024 / Math.max(p.naturalWidth, p.naturalHeight));
-    var c = document.createElement('canvas');
-    c.width = Math.round(p.naturalWidth * s);
-    c.height = Math.round(p.naturalHeight * s);
-    c.getContext('2d').drawImage(p, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.9);
-  }
-
-  var timer = null;
-  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
-
-  btn.addEventListener('click', function () {
-    if (API_BASE.indexOf('http') !== 0) {
-      status.className = 'ai-status err';
-      status.textContent = 'The server address is not set yet.';
-      return;
-    }
-    var front = $('imgFront');
-    var src = front ? (front.currentSrc || front.src) : '';
-    if (!src || src.indexOf('data:') === 0) {
-      status.className = 'ai-status err';
-      status.textContent = 'This product photo is not available yet.';
-      return;
-    }
-    var garmentUrl = new URL(src, location.href).href;
-    var label = ((($('productName') || {}).textContent || '') + ' ' + ((($('fitDetail') || {}).textContent) || '')).trim();
-
-    btn.disabled = true;
-    result.hidden = true;
-    status.className = 'ai-status';
-    var t0 = Date.now();
-    status.textContent = 'Creating your look... 0s';
-    stopTimer();
-    timer = setInterval(function () {
-      status.textContent = 'Creating your look... ' + Math.round((Date.now() - t0) / 1000) + 's (please keep this window open)';
-    }, 1000);
-
-    var ctrl = new AbortController();
-    var kill = setTimeout(function () { ctrl.abort(); }, 200000);
-
-    fetch(API_BASE.replace(/\/$/, '') + '/api/tryon', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ photo: prepPhoto(), garmentUrl: garmentUrl, label: label }),
-      signal: ctrl.signal
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (d) {
-        if (!r.ok || !d.image) throw new Error(d.error || 'Could not create your look. Please try again.');
-        return d;
-      });
-    }).then(function (d) {
-      $('aiImg').src = d.image;
-      result.hidden = false;
-      status.className = 'ai-status';
-      status.textContent = 'Here is your look. AI previews can differ slightly from the real product, so check the size chart for fit.';
-    }).catch(function (e) {
-      status.className = 'ai-status err';
-      status.textContent = e && e.name === 'AbortError' ? 'It took too long. Please try again.' : (e.message || 'Could not create your look.');
-    }).then(function () {
-      clearTimeout(kill);
-      stopTimer();
-      btn.disabled = false;
-    });
-  });
-
-  $('aiAgain').addEventListener('click', function () { result.hidden = true; btn.click(); });
-  $('aiCart').addEventListener('click', function () { var b = $('tryCart'); if (b) b.click(); });
-  $('aiSave').addEventListener('click', function () {
-    var a = document.createElement('a');
-    a.href = $('aiImg').src;
-    a.download = 'AARAMBH-my-look.png';
-    document.body.appendChild(a); a.click(); a.remove();
-  });
-
-  /* Clear the old result when the customer picks another photo or colour */
-  var f = $('tryFile');
-  if (f) f.addEventListener('change', function () { result.hidden = true; });
-  var sw = $('trySwatches');
-  if (sw) sw.addEventListener('click', function () { result.hidden = true; });
-})();
-</script>
-<script src="shop-extras.js"></script>
-</body>
-</html>
+      b.style.background = sw.style.backgr

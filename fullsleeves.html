@@ -364,7 +364,7 @@ footer{padding:30px 20px}
       </label>
     </div>
   </div>
-  <div class="fit-note"><span><strong>Styles</strong> Raglan, Waffle Knit and Dual Tone (coming soon)</span><span><strong>Prints</strong> Front and back designs on most styles</span></div>
+  <div class="fit-note"><span><strong>Styles</strong> Raglan, Waffle Knit and Dual Tone</span><span><strong>Prints</strong> Front and back designs on most styles</span></div>
   <div class="tee-grid" id="teeGrid"></div>
   <div class="tee-empty" id="teeEmpty" hidden>
     <p>No designs here yet. Check back soon or message us on WhatsApp.</p>
@@ -415,6 +415,9 @@ footer{padding:30px 20px}
    Change them here, in product.html (WAFFLE_PRICES + catalog), prices.js and server.js.
    ===================================================================== */
 const PRODUCTS = [
+  { name: 'Riding It High', cat: 'Dual Tone', type: 'Dual Tone Tee', badge: 'New Arrival', price: 799, front: 'Riding It High-front.jpeg', back: 'Riding It High-back.jpeg', blurb: 'Two-tone full sleeves with contrast colour blocking.' },
+  { name: 'Koi', cat: 'Dual Tone', type: 'Dual Tone Tee', badge: 'New Arrival', price: 699, front: 'Koi-front.jpeg', back: 'Koi-back.jpeg', blurb: 'Two-tone full sleeves with contrast colour blocking.' },
+  { name: 'Endless', cat: 'Raglan', type: 'Printed Raglan Tee', badge: 'New Arrival', price: 799, front: 'Endless-front.jpeg', back: 'Endless-back.jpeg', blurb: 'The new edition of our full sleeve raglan.' },
   { name: 'Gods Plan Raglan', cat: 'Raglan', type: 'Printed Raglan Tee', badge: 'New Arrival', price: 699, front: 'Gods Plan Raglan-front.jpeg', back: 'Gods Plan Raglan-back.jpeg', blurb: 'Contrast sleeves with a bold statement print. Front & back designs included.' },
   { name: 'Chaos Raglan', cat: 'Raglan', type: 'Printed Raglan Tee', badge: 'New Arrival', price: 699, front: 'Chaos Raglan front.jpeg', back: 'Chaos Raglan back.jpeg', blurb: 'Contrast sleeves built on pure street energy. Front & back designs included.' },
   { name: 'Adrenaline Raglan', cat: 'Raglan', type: 'Printed Raglan Tee', badge: 'New Arrival', price: 649, front: 'Adernaline Raglan -front.jpeg', back: 'Adernaline Raglan -back.jpeg', blurb: 'Contrast sleeves for the fast and fearless. Front & back designs included.' },
@@ -432,11 +435,13 @@ const PRODUCTS = [
 
 /* Teasers shown under the products. Delete a line when that product goes live. */
 const SOON = [
-  { name: 'Dual Tone Full Sleeves', note: 'Two-tone full sleeve tees with contrast colour blocking.', when: 'Coming soon' }
 ];
 
 /* Featured slides at the top: product name + glow colour (r,g,b) */
 const SPOTLIGHT = [
+  { n: 'Riding It High', tint: '150,150,170' },
+  { n: 'Koi', tint: '196,106,72' },
+  { n: 'Endless', tint: '169,14,2' },
   { n: 'Mentality', tint: '150,150,170' },
   { n: 'Dragonfly', tint: '190,180,225' },
   { n: 'Botanical Waffle', tint: '196,106,72' },

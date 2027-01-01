@@ -1,0 +1,47 @@
+name: Compress images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y imagemagick pngquant
+
+      - name: Compress photos (same names, smaller files)
+        run: |
+          find . -path ./.git -prune -o -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -size +250k -print0 |
+          while IFS= read -r -d '' f; do
+            ext="${f##*.}"
+            tmp="/tmp/small.${ext,,}"
+            rm -f "$tmp"
+            if [[ "${ext,,}" == "png" ]]; then
+              convert "$f" -auto-orient -resize '1400x1400>' -strip "/tmp/resized.png" || continue
+              pngquant --quality=65-90 --force --output "$tmp" /tmp/resized.png || cp /tmp/resized.png "$tmp"
+            else
+              convert "$f" -auto-orient -resize '1400x1400>' -strip -interlace Plane -quality 82 "$tmp" || continue
+            fi
+            if [ -s "$tmp" ] && [ "$(stat -c%s "$tmp")" -lt "$(stat -c%s "$f")" ]; then
+              cp "$tmp" "$f"
+            fi
+          done
+
+      - name: Save changes and republish site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Compress images"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Republish the site from Settings > Pages"

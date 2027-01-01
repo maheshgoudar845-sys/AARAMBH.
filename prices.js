@@ -58,12 +58,17 @@
         'Chaos': 699,
         'Adrenaline Raglan': 649,
         'Adernaline Raglan': 649,
-        'Adrenaline': 649
+        'Adrenaline': 649,
+        'Endless': 799
       }
     },
     /* Waffle knit full sleeves (fullsleeves.html, type "Waffle Knit Tee").
        Priced by design, the same price for every colour of that design.
        NOTE: these are the prices currently shown on fullsleeves.html. */
+    dualtone: {
+      base: 799,
+      designs: { 'Riding It High': 799, 'Koi': 699 }
+    },
     waffle: {
       base: 749,
       designs: {
@@ -181,6 +186,7 @@
     var t = String(type || '').toLowerCase();
     if (t.indexOf('raglan') > -1) return 'raglan';
     if (t.indexOf('waffle') > -1) return 'waffle';
+    if (t.indexOf('dual tone') > -1) return 'dualtone';
     if (t.indexOf('crop') > -1) return 'crop';
     if (t.indexOf('polo') > -1) return 'polo';
     if (t.indexOf('hoodie') > -1) return 'hoodie';

@@ -59,7 +59,7 @@
         'Adrenaline Raglan': 649,
         'Adernaline Raglan': 649,
         'Adrenaline': 649,
-        'Endless': 799
+        'Koi': 699
       }
     },
     /* Waffle knit full sleeves (fullsleeves.html, type "Waffle Knit Tee").
@@ -67,7 +67,7 @@
        NOTE: these are the prices currently shown on fullsleeves.html. */
     dualtone: {
       base: 799,
-      designs: { 'Riding It High': 799, 'Koi': 699 }
+      designs: { 'Riding It High': 799, 'Endless': 799 }
     },
     waffle: {
       base: 749,

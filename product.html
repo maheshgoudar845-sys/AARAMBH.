@@ -398,7 +398,7 @@
   const isRaglan = typeKey.includes('raglan');
   const isWaffle = typeKey.includes('waffle');
   const isDualTone = typeKey.includes('dual tone');
-  const DUAL_PRICES = {'Riding It High':799, 'Koi':699};
+  const DUAL_PRICES = {'Riding It High':799, 'Endless':799};
   if(isDualTone && DUAL_PRICES[productData.product] != null) productData.price = DUAL_PRICES[productData.product];
   const isPrinted = typeKey.includes('printed') && !isCrop && !isPrintedHoodie && !isRaglan;
   const isRegular = isPrinted && typeKey.includes('regular');
@@ -407,7 +407,7 @@
   const isShirt = typeKey === 'boxy shirt';
   const isHoodie = typeKey === 'hoodie' || isPrintedHoodie;
   /* Raglan prices (same as prices.js and server.js) */
-  const RAGLAN_PRICES = {'Gods Plan Raglan':699, 'Chaos Raglan':699, 'Adrenaline Raglan':649, 'Cross Dragon Raglan':689, 'Cross Dragon White Raglan':699, 'Endless':799};
+  const RAGLAN_PRICES = {'Gods Plan Raglan':699, 'Chaos Raglan':699, 'Adrenaline Raglan':649, 'Cross Dragon Raglan':689, 'Cross Dragon White Raglan':699, 'Koi':699};
   if(isRaglan && RAGLAN_PRICES[productData.product] != null) productData.price = RAGLAN_PRICES[productData.product];
   /* Printed hoodies carry a design name (Born to Fly, Dr Doom, Lost in Space, Unleash Greatness) */
   const hoodieDesign = isPrintedHoodie ? (cleanText(qs.get('design')) || productData.product.replace(/\s*Hoodie$/i, '')) : '';
@@ -486,9 +486,9 @@
     'Chaos Raglan': [{color:'Default',image:'Chaos Raglan front.jpeg',image2:'Chaos Raglan back.jpeg'}],
     'Adrenaline Raglan': [{color:'Default',image:'Adernaline Raglan -front.jpeg',image2:'Adernaline Raglan -back.jpeg'}],
     'Cross Dragon Raglan': [{color:'Default',image:'Cross Dragon Raglan-front.jpeg',image2:'Cross Dragon Raglan-back.jpeg'}],
-    'Riding It High': [{color:'Default',image:'Riding It High-front.jpeg',image2:'Riding It High-back.jpeg'}],
-    'Koi': [{color:'Default',image:'Koi-front.jpeg',image2:'Koi-back.jpeg'}],
-    'Endless': [{color:'Default',image:'Endless-front.jpeg',image2:'Endless-back.jpeg'}],
+    'Riding It High': [{color:'Default',image:'RIDING IT HIGH-front.jpeg',image2:'RIDING IT HIGH-back.jpeg'}],
+    'Koi': [{color:'Default',image:'Koi Waffle-front.jpeg',image2:'Koi Waffle-back.jpeg'}],
+    'Endless': [{color:'Default',image:'ENDLESS ATTACHED SLEEVE-front.jpeg',image2:'ENDLESS ATTACHED SLEEVE-back.jpeg'}],
     /* Waffle knit full sleeves */
     'Mentality': [{color:'Black',image:'Mentality Black-front.jpeg',image2:'Mentality Black-back.jpeg'},{color:'White',image:'Mentality White-front.jpeg',image2:'Mentality White-back.jpeg'}],
     'Dragonfly': [{color:'White',image:'Dragon Fly-front.jpeg',image2:'Dragon Fly-back.jpeg'}],
@@ -773,9 +773,9 @@
     {"product":"Navy Blue Oversized Tee","type":"Oversized","color":"Navy Blue","price":"449","image":"NAVY_BLUE_FRONT.png","image2":"NAVY_BLUE_BACK.png","categoryPage":"oversized.html"},
     {"product":"Off White Oversized Tee","type":"Oversized","color":"Off White","price":"449","image":"OFF_WHITE_FRONT.png","image2":"OFF-WHITE-BACK.png","categoryPage":"oversized.html"},
      /* Raglan tees (file names match fullsleeves.html) */
-    {"product":"Riding It High","type":"Dual Tone Tee","color":"Default","price":"799","image":"Riding It High-front.jpeg","image2":"Riding It High-back.jpeg","categoryPage":"fullsleeves.html"},
-    {"product":"Koi","type":"Dual Tone Tee","color":"Default","price":"699","image":"Koi-front.jpeg","image2":"Koi-back.jpeg","categoryPage":"fullsleeves.html"},
-    {"product":"Endless","type":"Printed Raglan Tee","color":"Default","price":"799","image":"Endless-front.jpeg","image2":"Endless-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Riding It High","type":"Dual Tone Tee","color":"Default","price":"799","image":"RIDING IT HIGH-front.jpeg","image2":"RIDING IT HIGH-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Koi","type":"Waffle Raglan Tee","color":"Default","price":"699","image":"Koi Waffle-front.jpeg","image2":"Koi Waffle-back.jpeg","categoryPage":"fullsleeves.html"},
+    {"product":"Endless","type":"Dual Tone Tee","color":"Default","price":"799","image":"ENDLESS ATTACHED SLEEVE-front.jpeg","image2":"ENDLESS ATTACHED SLEEVE-back.jpeg","categoryPage":"fullsleeves.html"},
     {"product":"Gods Plan Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Gods Plan Raglan-front.jpeg","image2":"Gods Plan Raglan-back.jpeg","categoryPage":"fullsleeves.html"},
     {"product":"Chaos Raglan","type":"Printed Raglan Tee","color":"Default","price":"699","image":"Chaos Raglan front.jpeg","image2":"Chaos Raglan back.jpeg","categoryPage":"fullsleeves.html"},
     {"product":"Adrenaline Raglan","type":"Printed Raglan Tee","color":"Default","price":"649","image":"Adernaline Raglan -front.jpeg","image2":"Adernaline Raglan -back.jpeg","categoryPage":"fullsleeves.html"},
